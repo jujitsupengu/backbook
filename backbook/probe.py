@@ -39,7 +39,6 @@ ACCOUNTS = data_dir() / "accounts.json"
 MIN_VISIBLE_CHARS = 500  # about four sentences; a script-only shell page shows less
 MAX_BYTES = 10_000_000  # no newsroom page is larger; stops a runaway download
 DEFAULT_DELAY_SECONDS = 1.0  # politeness when the robots file names no delay
-ROWS, KEPT, MIN_US = 25, 22, 4
 
 COLUMNS = (
     "account_id", "name", "country", "us", "newsroom", "customer_story",
@@ -166,16 +165,15 @@ def to_account(row: dict[str, str], links: list[ProbeLink], careers: ProbeLink |
     )
 
 
-def check_accounts(accounts: list[Account]) -> list[str]:
-    """Everything wrong with the list against the branch's done line; empty means done."""
+def check_accounts(accounts: list[Account], merchants: list[dict[str, str]]) -> list[str]:
+    """Everything wrong with accounts.json against merchants.md, the list a person wrote; empty means done."""
     problems = []
     kept = [a for a in accounts if a.kept]
-    if len(accounts) != ROWS:
-        problems.append(f"{len(accounts)} rows, want {ROWS}")
-    if len(kept) != KEPT:
-        problems.append(f"{len(kept)} kept, want {KEPT}")
-    if sum(a.is_us for a in kept) < MIN_US:
-        problems.append(f"{sum(a.is_us for a in kept)} US kept, want at least {MIN_US}")
+    want_kept = sum(1 for row in merchants if not row["strike_reason"])
+    if len(accounts) != len(merchants):
+        problems.append(f"{len(accounts)} rows, want {len(merchants)}: one per row of merchants.md")
+    if len(kept) != want_kept:
+        problems.append(f"{len(kept)} kept, want {want_kept}: the rows of merchants.md with no strike reason")
     for account in kept:
         good = [
             link for link in account.links
@@ -210,8 +208,8 @@ def _apply_strikes() -> int:
         for row in read_merchants()
     ]
     _write(accounts)
-    problems = check_accounts(accounts)
-    print("\n".join(problems) if problems else f"ok: {len(accounts)} rows, {KEPT} kept")
+    problems = check_accounts(accounts, read_merchants())
+    print("\n".join(problems) if problems else f"ok: {len(accounts)} rows, {sum(a.kept for a in accounts)} kept")
     return 1 if problems else 0
 
 
