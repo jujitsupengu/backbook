@@ -4,6 +4,7 @@
   backbook sources --max 60   up to 60 (ceiling 100)
 
 A customer whose home page does not name it is "not found", so a company sharing its name is never read in its place.
+When the page that names the customer gives no site, its name as a .com is tried under the same guard.
 "Not found" always carries its reason and is tried again on the next run. A row a person struck (kept false, with a
 reason of their own) is never touched. No model is called.
 """
@@ -60,22 +61,32 @@ def products_in_use(customer: NamedCustomer, story: Page) -> list[str]:
     return [name for name in customer.products_named if f" {normalize(name)} " in text]
 
 
+def domain_guesses(name: str) -> list[str]:
+    """When the page that names a customer gives no site: its name as a .com, with and without hyphens. The same-name guard decides."""
+    words = normalize(SUFFIX.sub("", normalize(name)).strip()).split()
+    return list(dict.fromkeys(guess for guess in ("".join(words) + ".com", "-".join(words) + ".com") if guess != ".com"))
+
+
 def account_for(customer: NamedCustomer) -> Account:
     def missing(reason: str) -> Account:
         return Account(account_id=customer.customer_id, name=customer.name, country="unknown", is_us=False, customer_story=customer.evidence.url,
                        links=[], kept=False, strike_reason=NOT_FOUND + reason)  # fmt: skip
 
-    if not customer.domain:
-        return missing("no domain for the customer on the page that names it")
-    fetcher = fetcher_for(customer.domain)
-    home = home_page(fetcher, customer.customer_id, "press", customer.domain)
-    if not home.readable:
-        return missing(f"home page not read ({home.robots}, status {home.status}, {home.error or 'no error'})")
-    if not names_customer(customer.name, home.text):
-        return missing(f"home page of {customer.domain} does not name {customer.name}")
-    press = press_page(fetcher, customer.customer_id, home, customer.domain)
+    tried = []
+    for domain in [customer.domain] if customer.domain else domain_guesses(customer.name):
+        fetcher = fetcher_for(domain)
+        home = home_page(fetcher, customer.customer_id, "press", domain)
+        if not home.readable:
+            tried.append(f"{domain}: home page not read ({home.robots}, status {home.status}, {home.error or 'no error'})")
+        elif not names_customer(customer.name, home.text):
+            tried.append(f"home page of {domain} does not name {customer.name}")
+        else:
+            break
+    else:
+        return missing("; ".join(tried) or "no domain to try")
+    press = press_page(fetcher, customer.customer_id, home, domain)
     if press is None:
-        return missing(f"no press page with articles on {customer.domain}")
+        return missing(f"no press page with articles on {domain}")
     story = Fetcher({customer.evidence.url.split("/")[2]}).page(customer.customer_id, "customer_story", customer.evidence.url)
     return Account(
         account_id=customer.customer_id, name=customer.name, country="unknown", is_us=False, customer_story=customer.evidence.url,
