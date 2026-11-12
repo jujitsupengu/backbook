@@ -11,6 +11,7 @@ what slips through is shown with its quote for a person to strike in accounts.js
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -36,12 +37,12 @@ BLOG_PATH = re.compile(r"/(blog|media|stories)(/|$)")
 
 SYSTEM = """You read one page of a company's own website and list the companies the page names as its customers.
 
-A customer buys or uses the company's products or services. These are not customers: an integration or technology partner, a reseller, an investor, a supplier, a competitor, the company itself, or a company named only as an example of a market.
+A customer buys or uses the company's products or services. These are not customers: an integration or technology partner, a reseller, an investor, a supplier, a competitor, the company itself, a customer of another company the page mentions (such as one it acquired), a company named only at an event or for an award, or a company named only as an example of a market.
 
 For each customer, give:
 - name: as the page writes it.
 - domain: the customer's own website domain, only if the page links to it or writes it; otherwise null.
-- quote: one sentence from the page, word for word, that names the customer and shows it is a customer.
+- quote: one sentence from the page, word for word, that names the customer and shows it uses this company's products. Prefer a sentence that names this company or its product. Never a sentence that names a person.
 - products_named: the company's products this sentence or its paragraph says the customer uses, as the page writes them; empty if none.
 
 List nothing you cannot quote from this page. An empty list is a correct answer."""
@@ -63,13 +64,39 @@ class CustomersAnswer(BaseModel):
     customers: list[FoundCustomer]
 
 
+_PAIR = r"[A-Z][\w’'-]+\s+[A-Z][\w’'-]+"
+_PERSON = re.compile(rf"\bsaid\s+{_PAIR}|\b({_PAIR}),?\s+(?:CEO|CTO|CFO|COO|CMO|Chief|Founder|Co-founder|President|Head|VP|Vice President|Director)\b|\b({_PAIR})\s+(?:of|from|at)\s+[A-Z]")
+
+
+def names_a_person(quote: str, customer: str) -> bool:
+    """A first-and-last-name pair before a title, after "said", or before "of/from/at <Company>". No record here holds a person."""
+    return any(not (found := next((g for g in match.groups() if g), None)) or normalize(found) != normalize(customer) for match in _PERSON.finditer(quote))
+
+
+def vendor_words(domain: str) -> list[str]:
+    """The company's name and its products, from a confirmed or proposed profile when one exists, else the domain's first word."""
+    words = [domain.split(".")[0]]
+    path = data_dir() / "profile.json"
+    if path.exists():
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        words += [saved["company"].get("name") or "", *(product["name"] for product in saved["products"])]
+    return [word for word in words if word]
+
+
 def customer_id(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "customer"
 
 
-def kept(found: FoundCustomer, page_text: str, url: str, read_at: datetime) -> NamedCustomer | None:
-    """The guard: the whole quote is on the page and names the customer. A domain that is not a plain domain is dropped, not the customer."""
+def kept(found: FoundCustomer, page_text: str, url: str, read_at: datetime, vendor: list[str]) -> NamedCustomer | None:
+    """The guards: the whole quote is on the page and names the customer; away from a customer-story page it also names the company
+    or one of its products, so a customer of someone else the page mentions is not taken; and it names no person.
+    A domain that is not a plain domain is dropped, not the customer."""
     if not verify_quote(found.quote, page_text) or normalize(found.name) not in normalize(found.quote):
+        return None
+    story_page = bool(CUSTOMER_PATH.search(urllib.parse.urlsplit(url).path.lower()))
+    if not story_page and not any(f" {normalize(word)} " in f" {normalize(found.quote)} " for word in vendor):
+        return None
+    if names_a_person(found.quote, found.name):
         return None
     domain = (found.domain or "").lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").strip("/") or None
     try:
@@ -136,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ANTHROPIC_API_KEY is not set for this command", file=sys.stderr)
         return 2
     company = args.name or domain
-    spend, api = Spend(args.model, args.max_usd), model_call.client()
+    spend, api, vendor = Spend(args.model, args.max_usd), model_call.client(), vendor_words(domain)
     found: dict[str, NamedCustomer] = {}
     dropped = failed = 0
     queue = list(urls)
@@ -160,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  model error on {url}: {error}")
             continue
         for proposed in answer.customers:
-            customer = kept(proposed, page.text, page.final_url or url, page.fetched_at.astimezone(UTC) if page.fetched_at.tzinfo else page.fetched_at.replace(tzinfo=UTC))
+            customer = kept(proposed, page.text, page.final_url or url, page.fetched_at.astimezone(UTC) if page.fetched_at.tzinfo else page.fetched_at.replace(tzinfo=UTC), vendor)
             if customer is None:
                 dropped += 1
             elif customer.customer_id not in found:
