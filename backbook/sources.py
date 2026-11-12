@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import urllib.parse
 
 from pydantic import TypeAdapter
 
@@ -21,7 +22,7 @@ from backbook.fetch import Fetcher, Page, article_links
 from backbook.guard import normalize
 from backbook.paths import data_dir
 from backbook.schemas import MAX_CUSTOMERS, Account, NamedCustomer, ProbeLink
-from backbook.site import fetcher_for, home_page, pick, same_site_links
+from backbook.site import fetcher_for, home_page, hosts_for, pick
 
 DEFAULT_CUSTOMERS = 25  # at the 5 s delay and up to 31 requests each, about an hour for the later fetch
 NOT_FOUND = "not found: "  # the prefix of a reason this stage wrote; any other reason on a struck row is a person's
@@ -37,17 +38,35 @@ def link(page: Page) -> ProbeLink:
     )
 
 
-def names_customer(name: str, text: str) -> bool:
-    """The same-name guard: the home page's own text names the customer, with or without its legal suffix."""
-    page, full = normalize(text), normalize(name)
+TITLE = re.compile(r"<title[^>]*>(.*?)</title>|<meta[^>]+property=[\"']og:site_name[\"'][^>]+content=[\"']([^\"']+)", re.IGNORECASE | re.DOTALL)
+PRESS_HOSTS = ("newsroom", "news", "press", "ir", "investors", "corporate", "media")  # where a company keeps its announcements off its main site
+
+
+def names_customer(name: str, home: Page) -> bool:
+    """The same-name guard: the home page names the customer, in its visible text, its title or its site name, with or without a legal suffix."""
+    shown = " ".join([home.text, *(part for match in TITLE.finditer(home.body) for part in match.groups() if part)])
+    page, full = normalize(shown), normalize(name)
     short = normalize(SUFFIX.sub("", full).strip())
     return any(f" {words} " in f" {page} " for words in {full, short} if words)
 
 
+def press_hosts(home: Page, domain: str) -> set[str]:
+    """The customer's own hosts that may hold its press: its domain, the usual press subdomains, and any subdomain its home page links."""
+    bare = domain.removeprefix("www.")
+    linked = {urllib.parse.urlsplit(link).hostname or "" for link in home.links}
+    return hosts_for(bare) | {f"{sub}.{bare}" for sub in PRESS_HOSTS} | {host for host in linked if host.endswith(f".{bare}")}
+
+
 def press_page(fetcher: Fetcher, customer_id: str, home: Page, domain: str) -> Page | None:
-    """The first press list that links articles: a link on the home page, else the usual paths."""
+    """The first press list that links articles: a press link on the home page, a press subdomain, else the usual paths."""
     root = (home.final_url or home.url).split("/", 3)[:3]
-    candidates = pick(same_site_links(home, domain), PRESS_PATH, 4) + [f"{'/'.join(root)}/{guess}/" for guess in GUESSES]
+    bare = domain.removeprefix("www.")
+    on_hosts = [link for link in home.links if (urllib.parse.urlsplit(link).hostname or "") in fetcher.hosts]
+    candidates = (
+        pick(on_hosts, PRESS_PATH, 4)
+        + [f"https://{sub}.{bare}/" for sub in PRESS_HOSTS]
+        + [f"{'/'.join(root)}/{guess}/" for guess in GUESSES]
+    )
     for url in dict.fromkeys(candidates):
         page = fetcher.page(customer_id, "press", url)
         if page.readable and article_links(page, under_list=True):
@@ -78,12 +97,13 @@ def account_for(customer: NamedCustomer) -> Account:
         home = home_page(fetcher, customer.customer_id, "press", domain)
         if not home.readable:
             tried.append(f"{domain}: home page not read ({home.robots}, status {home.status}, {home.error or 'no error'})")
-        elif not names_customer(customer.name, home.text):
+        elif not names_customer(customer.name, home):
             tried.append(f"home page of {domain} does not name {customer.name}")
         else:
             break
     else:
         return missing("; ".join(tried) or "no domain to try")
+    fetcher = Fetcher(press_hosts(home, domain))
     press = press_page(fetcher, customer.customer_id, home, domain)
     if press is None:
         return missing(f"no press page with articles on {domain}")
