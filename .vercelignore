@@ -1,0 +1,8 @@
+.venv
+.vercel
+tests
+evals
+data/cache
+data/runs
+data/first-drafts
+*.lock

@@ -1,0 +1,65 @@
+[
+  {
+    "account_id": "northwind_retail",
+    "item_id": "northwind_retail-04",
+    "signal_type": "business_model_change",
+    "decision": "take",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "northwind_retail",
+    "item_id": "northwind_retail-05",
+    "signal_type": "agentic_commerce_launch",
+    "decision": "take",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "northwind_retail",
+    "item_id": "northwind_retail-01",
+    "signal_type": null,
+    "decision": "decline",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "contoso_travel",
+    "item_id": "contoso_travel-01",
+    "signal_type": "agentic_commerce_launch",
+    "decision": "take",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "contoso_travel",
+    "item_id": "contoso_travel-02",
+    "signal_type": null,
+    "decision": "decline",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "tailspin_rides",
+    "item_id": "tailspin_rides-03",
+    "signal_type": "agentic_commerce_launch",
+    "decision": "take",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "fabrikam_market",
+    "item_id": "fabrikam_market-04",
+    "signal_type": "new_country",
+    "decision": "take",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "fabrikam_market",
+    "item_id": "fabrikam_market-01",
+    "signal_type": null,
+    "decision": "decline",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  },
+  {
+    "account_id": "adventure_foods",
+    "item_id": "adventure_foods-01",
+    "signal_type": null,
+    "decision": "decline",
+    "labelled_at": "2026-11-12T04:44:51.362766Z"
+  }
+]

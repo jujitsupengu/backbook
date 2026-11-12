@@ -1,0 +1,190 @@
+[
+  {
+    "lead_id": "lead:northwind_retail:northwind_retail-05:agentic_commerce_launch",
+    "account_id": "northwind_retail",
+    "owner_region": "North America account team",
+    "run_id": "run-1",
+    "signal_ids": [
+      "northwind_retail:northwind_retail-05:agentic_commerce_launch"
+    ],
+    "signal_type": "agentic_commerce_launch",
+    "tier": 1,
+    "product": "Agentic commerce support",
+    "quote": "Northwind Retail will let shoppers complete a purchase inside an AI shopping assistant through instant checkout, starting with its electronics category in November.",
+    "quote_verified": true,
+    "source_url": "https://news.northwind-retail.example/2026/northwind_retail-05",
+    "signal_date": "2026-10-28",
+    "days_since_signal": 15,
+    "xref_result": "pass",
+    "account_score": 6,
+    "rank": 1,
+    "confidence": "high",
+    "why_now": "Northwind Retail announced this on 28 October 2026, which opens a conversation about Agentic commerce support.",
+    "what_to_check_internally": "Check our own records for current use and open conversations; public pages cannot show either.",
+    "meddpicc": {
+      "metrics": "Share of those orders that are paid.",
+      "decision_criteria": "Not public",
+      "identified_pain": "Orders that start outside its own checkout.",
+      "competition": "None named publicly",
+      "economic_buyer": "AM to confirm",
+      "decision_process": "AM to confirm",
+      "paper_process": "AM to confirm",
+      "champion": "AM to confirm"
+    },
+    "first_touch": {
+      "subject": "Agentic commerce support for Northwind Retail",
+      "body": "Hello,\n\nDo you have a way for a shopper to pay inside an AI assistant, because Northwind Retail announced on 28 October 2026 that it will take purchases inside an AI shopping assistant?\n\nAgentic commerce support takes that payment through the integration you already run with us. For you, that means more of those orders are paid and fewer are lost at the last step.\n\nIt sits beside the card setup you already have with us, so would it help to look at where those orders enter your flow?\n\nYour Acme Pay account manager",
+      "sender_role": "account manager",
+      "checks_passed": [
+        "at_most_120_words",
+        "no_pricing_figure",
+        "no_person_name",
+        "cites_signal_date",
+        "sender_role_account_manager",
+        "has_paragraph_breaks",
+        "opens_on_the_problem"
+      ]
+    }
+  },
+  {
+    "lead_id": "lead:northwind_retail:northwind_retail-04:business_model_change",
+    "account_id": "northwind_retail",
+    "owner_region": "North America account team",
+    "run_id": "run-1",
+    "signal_ids": [
+      "northwind_retail:northwind_retail-04:business_model_change"
+    ],
+    "signal_type": "business_model_change",
+    "tier": 1,
+    "product": "Payouts",
+    "quote": "Northwind Retail today opened its marketplace to third-party sellers, including sellers based outside the United States, with more than 4,000 sellers live on the first day.",
+    "quote_verified": true,
+    "source_url": "https://news.northwind-retail.example/2026/northwind_retail-04",
+    "signal_date": "2026-10-22",
+    "days_since_signal": 21,
+    "xref_result": "pass",
+    "account_score": 6,
+    "rank": 2,
+    "confidence": "high",
+    "why_now": "Northwind Retail announced this on 22 October 2026, which opens a conversation about Payouts.",
+    "what_to_check_internally": "Check our own records for current use and open conversations; public pages cannot show either.",
+    "meddpicc": {
+      "metrics": "Share of those orders that are paid.",
+      "decision_criteria": "Not public",
+      "identified_pain": "Orders that start outside its own checkout.",
+      "competition": "None named publicly",
+      "economic_buyer": "AM to confirm",
+      "decision_process": "AM to confirm",
+      "paper_process": "AM to confirm",
+      "champion": "AM to confirm"
+    },
+    "first_touch": {
+      "subject": "Payouts for Northwind Retail",
+      "body": "Hello,\n\nDo you have a way for sellers outside the country to pay out in their own currency, because Northwind Retail announced on 22 October 2026 that it opened its marketplace to third-party sellers abroad?\n\nPayouts takes that payment through the integration you already run with us. For you, that means more of those orders are paid and fewer are lost at the last step.\n\nIt sits beside the card setup you already have with us, so would it help to look at where those orders enter your flow?\n\nYour Acme Pay account manager",
+      "sender_role": "account manager",
+      "checks_passed": [
+        "at_most_120_words",
+        "no_pricing_figure",
+        "no_person_name",
+        "cites_signal_date",
+        "sender_role_account_manager",
+        "has_paragraph_breaks",
+        "opens_on_the_problem"
+      ]
+    }
+  },
+  {
+    "lead_id": "lead:tailspin_rides:tailspin_rides-03:agentic_commerce_launch",
+    "account_id": "tailspin_rides",
+    "owner_region": "North America account team",
+    "run_id": "run-1",
+    "signal_ids": [
+      "tailspin_rides:tailspin_rides-03:agentic_commerce_launch"
+    ],
+    "signal_type": "agentic_commerce_launch",
+    "tier": 1,
+    "product": "Agentic commerce support",
+    "quote": "Tailspin Rides is piloting a shopping agent that lets riders order and pay for meals from an AI assistant, with agent payments enabled in every pilot city.",
+    "quote_verified": true,
+    "source_url": "https://newsroom.tailspin-rides.example/2026/tailspin_rides-03",
+    "signal_date": "2026-11-02",
+    "days_since_signal": 10,
+    "xref_result": "pass",
+    "account_score": 3,
+    "rank": 3,
+    "confidence": "high",
+    "why_now": "Tailspin Rides announced this on 2 November 2026, which opens a conversation about Agentic commerce support.",
+    "what_to_check_internally": "Check our own records for current use and open conversations; public pages cannot show either.",
+    "meddpicc": {
+      "metrics": "Share of those orders that are paid.",
+      "decision_criteria": "Not public",
+      "identified_pain": "Orders that start outside its own checkout.",
+      "competition": "None named publicly",
+      "economic_buyer": "AM to confirm",
+      "decision_process": "AM to confirm",
+      "paper_process": "AM to confirm",
+      "champion": "AM to confirm"
+    },
+    "first_touch": {
+      "subject": "Agentic commerce support for Tailspin Rides",
+      "body": "Hello,\n\nDo you have a way for AI assistants to pay for an order, because Tailspin Rides announced on 2 November 2026 that it is piloting a shopping agent that pays for meals?\n\nAgentic commerce support takes that payment through the integration you already run with us. For you, that means more of those orders are paid and fewer are lost at the last step.\n\nIt sits beside the card setup you already have with us, so would it help to look at where those orders enter your flow?\n\nYour Acme Pay account manager",
+      "sender_role": "account manager",
+      "checks_passed": [
+        "at_most_120_words",
+        "no_pricing_figure",
+        "no_person_name",
+        "cites_signal_date",
+        "sender_role_account_manager",
+        "has_paragraph_breaks",
+        "opens_on_the_problem"
+      ]
+    }
+  },
+  {
+    "lead_id": "lead:contoso_travel:contoso_travel-01:agentic_commerce_launch",
+    "account_id": "contoso_travel",
+    "owner_region": "the merchant's account team",
+    "run_id": "run-1",
+    "signal_ids": [
+      "contoso_travel:contoso_travel-01:agentic_commerce_launch"
+    ],
+    "signal_type": "agentic_commerce_launch",
+    "tier": 1,
+    "product": "Agentic commerce support",
+    "quote": "Contoso Travel announced that travellers can now book hotels directly from an AI agent, using agent payments, beginning in November.",
+    "quote_verified": true,
+    "source_url": "https://press.contoso-travel.example/2026/contoso_travel-01",
+    "signal_date": "2026-10-30",
+    "days_since_signal": 13,
+    "xref_result": "pass",
+    "account_score": 3,
+    "rank": 4,
+    "confidence": "high",
+    "why_now": "Contoso Travel announced this on 30 October 2026, which opens a conversation about Agentic commerce support.",
+    "what_to_check_internally": "Check our own records for current use and open conversations; public pages cannot show either.",
+    "meddpicc": {
+      "metrics": "Share of those orders that are paid.",
+      "decision_criteria": "Not public",
+      "identified_pain": "Orders that start outside its own checkout.",
+      "competition": "None named publicly",
+      "economic_buyer": "AM to confirm",
+      "decision_process": "AM to confirm",
+      "paper_process": "AM to confirm",
+      "champion": "AM to confirm"
+    },
+    "first_touch": {
+      "subject": "Agentic commerce support for Contoso Travel",
+      "body": "Hello,\n\nDo you have a way for AI agents to pay for a booking safely, because Contoso Travel announced on 30 October 2026 that it lets travellers book hotels from an AI agent?\n\nAgentic commerce support takes that payment through the integration you already run with us. For you, that means more of those orders are paid and fewer are lost at the last step.\n\nIt sits beside the card setup you already have with us, so would it help to look at where those orders enter your flow?\n\nYour Acme Pay account manager",
+      "sender_role": "account manager",
+      "checks_passed": [
+        "at_most_120_words",
+        "no_pricing_figure",
+        "no_person_name",
+        "cites_signal_date",
+        "sender_role_account_manager",
+        "has_paragraph_breaks",
+        "opens_on_the_problem"
+      ]
+    }
+  }
+]

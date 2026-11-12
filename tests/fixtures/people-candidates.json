@@ -1,0 +1,25 @@
+{
+  "lead:northwind_retail:northwind_retail-04:business_model_change": [
+    {"vendor_id": "fx-bb04-1", "first_name": "Quillon", "last_name_obfuscated": "Ve***y", "title": "General Manager, Marketplace", "employer": "Northwind Retail"},
+    {"vendor_id": "fx-bb04-2", "first_name": "Tarnis", "last_name_obfuscated": "Or***w", "title": "Head of Seller Operations", "employer": "Northwind Retail"},
+    {"vendor_id": "fx-bb04-3", "first_name": "Marn", "last_name_obfuscated": "Pe**l", "title": "VP, Marketplace", "employer": "Northwind Retail"},
+    {"vendor_id": "fx-bb04-4", "first_name": "Dosk", "last_name_obfuscated": "Ya***w", "title": "Payments Analyst", "employer": "Northwind Retail"}
+  ],
+  "lead:northwind_retail:northwind_retail-05:agentic_commerce_launch": [
+    {"vendor_id": "fx-bb05-1", "first_name": "Rilka", "last_name_obfuscated": "Du***e", "title": "Head of Digital Commerce", "employer": "Northwind Retail"},
+    {"vendor_id": "fx-bb05-2", "first_name": "Soren", "last_name_obfuscated": "Ha**t", "title": "VP, Ecommerce", "employer": "Northwind Retail"}
+  ],
+  "lead:contoso_travel:contoso_travel-01:agentic_commerce_launch": [
+    {"vendor_id": "fx-ag01-1", "first_name": "Ysolde", "last_name_obfuscated": "Br***t", "title": "Head of Partnerships", "employer": "Contoso Travel"},
+    {"vendor_id": "fx-ag01-2", "first_name": "Caspian", "last_name_obfuscated": "Mo**l", "title": "Director of Partnerships", "employer": "Contoso Travel"},
+    {"vendor_id": "fx-ag01-3", "first_name": "Ibsen", "last_name_obfuscated": "Ta***r", "title": "Chief Product Officer", "employer": "Contoso Travel"}
+  ],
+  "lead:tailspin_rides:tailspin_rides-03:agentic_commerce_launch": [
+    {"vendor_id": "fx-ub03-1", "first_name": "Odalys", "last_name_obfuscated": "Fe***n", "title": "Head of AI Research", "employer": "Tailspin Rides"}
+  ],
+  "lead:fabrikam_market:fabrikam_market-04:new_country": [
+    {"vendor_id": "fx-vi04-1", "first_name": "Perrin", "last_name_obfuscated": "Ga***d", "title": "Country Manager, Australia", "employer": "Fabrikam Market", "in_place": true},
+    {"vendor_id": "fx-vi04-2", "first_name": "Halvard", "last_name_obfuscated": "Ni**s", "title": "Head of International Expansion", "employer": "Fabrikam Market"},
+    {"vendor_id": "fx-vi04-3", "first_name": "Eleni", "last_name_obfuscated": "Wo***z", "title": "VP Payments", "employer": "Fabrikam Market"}
+  ]
+}

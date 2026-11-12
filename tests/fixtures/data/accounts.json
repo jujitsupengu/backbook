@@ -1,0 +1,133 @@
+[
+  {
+    "account_id": "northwind_retail",
+    "name": "Northwind Retail",
+    "country": "United States",
+    "is_us": true,
+    "customer_story": "https://www.acmepay.example/customers/northwind-retail",
+    "links": [
+      {
+        "url": "https://news.northwind-retail.example/",
+        "robots": "allowed",
+        "probed_at": "2026-11-12T04:44:51.362766Z",
+        "final_url": "https://news.northwind-retail.example/",
+        "status": 200,
+        "bytes": 48000,
+        "visible_chars": 2400,
+        "dated_items_180d": 6,
+        "error": null
+      }
+    ],
+    "careers_feed": null,
+    "products_in_use": [
+      "acquiring"
+    ],
+    "kept": true,
+    "strike_reason": null
+  },
+  {
+    "account_id": "contoso_travel",
+    "name": "Contoso Travel",
+    "country": "Singapore",
+    "is_us": false,
+    "customer_story": "https://www.acmepay.example/customers/contoso-travel",
+    "links": [
+      {
+        "url": "https://press.contoso-travel.example/",
+        "robots": "allowed",
+        "probed_at": "2026-11-12T04:44:51.362766Z",
+        "final_url": "https://press.contoso-travel.example/",
+        "status": 200,
+        "bytes": 48000,
+        "visible_chars": 2400,
+        "dated_items_180d": 6,
+        "error": null
+      }
+    ],
+    "careers_feed": null,
+    "products_in_use": [
+      "acquiring",
+      "payouts"
+    ],
+    "kept": true,
+    "strike_reason": null
+  },
+  {
+    "account_id": "tailspin_rides",
+    "name": "Tailspin Rides",
+    "country": "United States",
+    "is_us": true,
+    "customer_story": "https://www.acmepay.example/customers/tailspin-rides",
+    "links": [
+      {
+        "url": "https://newsroom.tailspin-rides.example/",
+        "robots": "allowed",
+        "probed_at": "2026-11-12T04:44:51.362766Z",
+        "final_url": "https://newsroom.tailspin-rides.example/",
+        "status": 200,
+        "bytes": 48000,
+        "visible_chars": 2400,
+        "dated_items_180d": 6,
+        "error": null
+      }
+    ],
+    "careers_feed": null,
+    "products_in_use": [
+      "acquiring"
+    ],
+    "kept": true,
+    "strike_reason": null
+  },
+  {
+    "account_id": "fabrikam_market",
+    "name": "Fabrikam Market",
+    "country": "United Kingdom",
+    "is_us": false,
+    "customer_story": "https://www.acmepay.example/customers/fabrikam-market",
+    "links": [
+      {
+        "url": "https://press.fabrikam-market.example/",
+        "robots": "allowed",
+        "probed_at": "2026-11-12T04:44:51.362766Z",
+        "final_url": "https://press.fabrikam-market.example/",
+        "status": 200,
+        "bytes": 48000,
+        "visible_chars": 2400,
+        "dated_items_180d": 6,
+        "error": null
+      }
+    ],
+    "careers_feed": null,
+    "products_in_use": [
+      "acquiring"
+    ],
+    "kept": true,
+    "strike_reason": null
+  },
+  {
+    "account_id": "adventure_foods",
+    "name": "Adventure Foods",
+    "country": "Germany",
+    "is_us": false,
+    "customer_story": "https://www.acmepay.example/customers/adventure-foods",
+    "links": [
+      {
+        "url": "https://news.adventure-foods.example/",
+        "robots": "allowed",
+        "probed_at": "2026-11-12T04:44:51.362766Z",
+        "final_url": "https://news.adventure-foods.example/",
+        "status": 200,
+        "bytes": 48000,
+        "visible_chars": 2400,
+        "dated_items_180d": 6,
+        "error": null
+      }
+    ],
+    "careers_feed": null,
+    "products_in_use": [
+      "acquiring"
+    ],
+    "kept": true,
+    "strike_reason": null
+  }
+]

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the back-book tool on a merchant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+  /* The review page's look: navy ink on a warm canvas, one coral element, serif for statements and other people's words. */
+  :root { --ink: #0A2342; --slate: #3E5170; --coral: #F0577E; --canvas: #FBFAF8; --sheet: #FFFFFF; --hair: rgba(10, 35, 66, .14); --tint: rgba(10, 35, 66, .05);
+          --serif: "Playfair Display", Georgia, "Times New Roman", serif; --sans: Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/23px var(--sans); }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font: 500 34px/42px var(--serif); margin: 0 0 32px; }
+  label, .label { display: block; font-size: 13px; line-height: 20px; color: var(--slate); margin-bottom: 6px; }
+  input[type=url], input[type=text] { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--hair); border-radius: 8px; }
+  .field { margin-bottom: 24px; }
+  .examples { margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--slate); }
+  .quiet { padding: 0 0 0 6px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .ticks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .ticks label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .btn { padding: 9px 16px; font: 500 14px/20px var(--sans); color: inherit; background: none; border: 1px solid var(--hair); border-radius: 8px; text-decoration: none; display: inline-block; cursor: pointer; }
+  .btn:hover { background: var(--tint); }
+  .btn.go { background: var(--coral); border-color: var(--coral); }
+  .btn.go:hover { background: #ee4a74; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  ol { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+  ol:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  li.not_needed { color: var(--slate); }
+  li.waiting { color: var(--slate); opacity: .55; }
+  li.running .count::after { content: " …"; }
+  .count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #result { margin-top: 24px; }
+  #result .ending { font: 500 19px/26px var(--serif); margin: 0 0 16px; }
+  blockquote { font: 15px/23px var(--serif); margin: 0 0 4px; overflow-wrap: anywhere; }
+  .signal { margin-bottom: 16px; }
+  .fine { font-size: 12.5px; line-height: 18px; color: var(--slate); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  details { margin-top: 24px; }
+  summary { font-size: 14px; cursor: pointer; }
+  .setting { margin-top: 16px; }
+  select, textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--hair); border-radius: 8px; padding: 8px 10px; }
+  textarea { width: 100%; min-height: 220px; font-size: 13px; line-height: 19px; }
+  .type { padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .type label { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .type input[type=text] { padding: 6px 10px; font-size: 13px; }
+  .problem { font-size: 13px; line-height: 20px; color: var(--ink); font-weight: 500; }
+  .problem:empty { display: none; }
+  .changed { margin: 0 0 16px; padding-left: 18px; font-size: 13px; line-height: 20px; color: var(--slate); }
+  footer { margin-top: 48px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* The one-page summary: nothing on screen, one A4 sheet in print. */
+  #sheet { display: none; }
+  @page { size: A4; margin: 16mm 18mm; }
+  @media print {
+    body { background: none; font: 9.5pt/13.5pt var(--sans); }
+    main { display: none; }
+    #sheet { display: block; padding-bottom: 40pt; }
+    #sheet h1 { font: 500 20pt/25pt var(--serif); margin: 0 0 3pt; overflow-wrap: anywhere; }
+    #sheet .meta { font-size: 8.5pt; line-height: 12pt; color: var(--slate); padding-bottom: 7pt; border-bottom: 1.5pt solid var(--coral); overflow-wrap: anywhere; }
+    #sheet h2 { font: 600 8.5pt/12pt var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--slate); margin: 13pt 0 3pt; }
+    #sheet p { margin: 0 0 6pt; }
+    #sheet ol { margin: 0; border-top: .5pt solid var(--hair); }
+    #sheet li { padding: 2pt 0; font-size: 9pt; line-height: 13pt; border-bottom: .5pt solid var(--hair); }
+    #sheet ul { margin: 0; padding-left: 12pt; font-size: 9pt; line-height: 13pt; }
+    #sheet ul li { display: list-item; padding: 0; border: 0; }
+    #sheet .signal { margin-bottom: 6pt; }
+    #sheet blockquote { font: 9.5pt/13.5pt var(--serif); margin: 0; }
+    #sheet .fine { font-size: 8pt; line-height: 11pt; }
+    #sheet .note { position: fixed; bottom: 0; left: 0; right: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Try it on one of your merchants.</h1>
+  <form id="form">
+    <div class="field">
+      <label for="press">Their press page</label>
+      <input id="press" type="url" placeholder="https://www.merchant.com/newsroom/" autocomplete="off">
+      <div class="examples" id="examples"></div>
+      <details id="paste">
+        <summary>No public link? Paste a press release</summary>
+        <div class="setting">
+          <label for="pasted-date">The date on it</label>
+          <input id="pasted-date" type="date">
+        </div>
+        <div class="setting">
+          <label for="pasted-text">Public text only. It goes to Anthropic for this run and is not kept.</label>
+          <textarea id="pasted-text" spellcheck="false"></textarea>
+        </div>
+      </details>
+    </div>
+    <div class="field">
+      <label for="merchant">Merchant's name (taken from the link if you leave it empty)</label>
+      <input id="merchant" type="text" autocomplete="off">
+    </div>
+    <div class="field">
+      <span class="label" id="products-label">What they already use with Acme Pay. Leave it empty if you're not sure: you'll still see their signals, but no lead.</span>
+      <div class="ticks" id="products" role="group" aria-labelledby="products-label"></div>
+    </div>
+    <div class="field" id="key-field" hidden>
+      <label for="key">Your Anthropic key. It stays in this server's memory and is written nowhere.</label>
+      <input id="key" type="password" autocomplete="off">
+    </div>
+    <button class="btn go" id="run" type="submit">Run</button>
+    <p class="problem" id="problem" role="alert"></p>
+    <details id="settings">
+      <summary>Settings</summary>
+      <div class="setting">
+        <label for="model">Model</label>
+        <select id="model"></select>
+      </div>
+      <div class="setting">
+        <span class="label">Signals it looks for, and when each one counts</span>
+        <div id="types"></div>
+      </div>
+      <p class="fine" id="prompts-elsewhere" hidden>To edit the full prompts, <a id="prompts-link">run it on your own key</a>.</p>
+      <details id="prompts">
+        <summary>Prompts</summary>
+        <div class="setting">
+          <label for="extract-prompt">Finding signals. {taxonomy} is where the signal list above goes.</label>
+          <textarea id="extract-prompt" spellcheck="false"></textarea>
+        </div>
+        <div class="setting">
+          <label for="draft-prompt">Drafting the first touch. The checks on the email still apply, whatever this says.</label>
+          <textarea id="draft-prompt" spellcheck="false"></textarea>
+        </div>
+      </details>
+      <div class="actions"><button class="btn" id="reset" type="button">Reset to the shipped settings</button></div>
+    </details>
+  </form>
+  <ol id="stages" aria-live="polite"></ol>
+  <div id="result" aria-live="polite"></div>
+  <footer>
+    <p class="fine">One pass over one merchant's public pages, usually a minute or two, with no accuracy score. It assumes the merchant is already a Acme Pay customer. Nothing is kept once you close this tab.</p>
+    <p class="fine">An exhibit built from public pages. It is not affiliated with or endorsed by Acme Pay. <a id="code-link">The code</a>.</p>
+  </footer>
+</main>
+<section id="sheet"></section>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, fields = {}, ...children) => { const node = Object.assign(document.createElement(tag), fields); node.append(...children); return node; };   // text only, so page text cannot run as script
+let config, rows = {}, filledIn = false;
+
+function tick(name, checked = false) {
+  const existing = [...$("products").querySelectorAll("input")].find((box) => box.value === name);
+  if (existing) { existing.checked = checked; return; }
+  $("products").append(el("label", {}, el("input", { type: "checkbox", value: name, checked }), name));
+}
+
+function useMerchant(merchant) {
+  $("press").value = merchant.press_url;
+  $("merchant").value = merchant.name;
+  filledIn = true;
+  $("products").querySelectorAll("input").forEach((box) => {
+    if (config.product_choices.includes(box.value)) box.checked = false; else box.parentElement.remove();
+  });
+  merchant.products.forEach((name) => tick(name, true));
+}
+
+function drawStages() {
+  rows = {};
+  $("stages").replaceChildren(...Object.entries(config.stages).map(([stage, words]) => {
+    const count = el("span", { className: "count" });
+    rows[stage] = { row: el("li", { className: "waiting" }, el("span", { textContent: words }), count), count };
+    return rows[stage].row;
+  }));
+}
+
+function lineWords(line) {
+  const shown = line.status === "not_needed" ? "Not needed" : line.count === null ? (line.status === "done" ? (line.stage === "site" ? "Allowed" : "Done") : "") : line.of === null ? `${line.count}` : `${line.count} of ${line.of}`;
+  return line.status === "stopped" ? `${shown} stopped`.trim() : shown;
+}
+
+function showLine(line) {
+  const { row, count } = rows[line.stage];
+  row.className = line.status;
+  count.textContent = lineWords(line);
+}
+
+const clipped = (text, most) => (text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text);
+const SHEET_SIGNALS = 3, SHEET_QUOTE_CHARS = 150, SHEET_CHANGES = 3, CHECKED = { pass: "passed the cross-reference", fail: "did not pass the cross-reference", unknown: "could not be cross-referenced" };
+
+function savePage(record) {   // the counts, quotes and subject lines come straight from the record; only the two passages are the model's
+  const written = (day) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const report = record.report, when = written(record.started_at);
+  const source = record.request.pasted_text ? "Pasted text" : record.request.press_url;
+  const checks = Object.fromEntries(record.crossrefs.map((xref) => [xref.signal_id, CHECKED[xref.result]]));
+  const signals = record.signals.slice(0, SHEET_SIGNALS).map((signal) => el("div", { className: "signal" },
+    el("blockquote", { textContent: clipped(signal.quote, SHEET_QUOTE_CHARS) }),
+    el("div", { className: "fine", textContent: [signal.signal_type.replaceAll("_", " "), written(signal.signal_date), checks[signal.signal_id]].filter(Boolean).join(", ") })));
+  const more = record.signals.length - SHEET_SIGNALS;
+  const part = (title, ...children) => (children.length ? [el("h2", { textContent: title }), ...children] : []);
+  $("sheet").replaceChildren(
+    el("h1", { textContent: `${clipped(record.merchant, 32)}: what this run did and found` }),
+    el("div", { className: "meta", textContent: `${when}. ${clipped(source, 60)}. ${record.seconds} seconds, $${record.spent_usd.toFixed(2)}, ${record.request.model}.` }),
+    ...part("What it did", el("p", { textContent: report.did }), el("ol", {}, ...record.stages.filter((line) => line.stage !== "report").map((line) => el("li", {}, el("span", { textContent: config.stages[line.stage] }), el("span", { className: "count", textContent: lineWords(line) }))))),
+    ...part("What it found", el("p", { textContent: report.found }), ...signals, ...(more > 0 ? [el("p", { className: "fine", textContent: `And ${more} more.` })] : [])),
+    ...(record.leads.length ? part("Leads drafted", el("ul", {}, ...record.leads.map((lead) => el("li", { textContent: clipped(lead.first_touch.subject, 70) })))) : []),
+    ...(record.differences.length ? part("Changed from the shipped settings", el("ul", {}, ...record.differences.slice(0, SHEET_CHANGES).map((line) => el("li", { textContent: clipped(line, 85) }))), ...(record.differences.length > SHEET_CHANGES ? [el("p", { className: "fine", textContent: `And ${record.differences.length - SHEET_CHANGES} more.` })] : [])) : []),
+    el("p", { className: "fine note", textContent: `${report.written_by ? `The two passages were written by ${report.written_by} from this run's record; check them against the figures and quotes here, which are the record's own.` : "The figures and quotes here are the record's own."} One pass, with no accuracy score. It assumes the merchant is already a Acme Pay customer. Not affiliated with or endorsed by Acme Pay.` }),
+  );
+  const title = document.title;
+  document.title = `backbook-run-${record.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${record.started_at.slice(0, 10)}`;   // the name a browser offers for the PDF
+  addEventListener("afterprint", () => { document.title = title; }, { once: true });
+  window.print();
+}
+
+function showRecord(record, review) {
+  const actions = el("div", { className: "actions" });
+  if (record.leads.length && review) {
+    sessionStorage.setItem("backbook-try", JSON.stringify(review));
+    actions.append(el("a", { className: "btn go", href: "index.html#try", textContent: record.leads.length === 1 ? "Review the lead" : `Review ${record.leads.length} leads` }));
+  }
+  actions.append(el("button", { className: "btn", type: "button", textContent: "Save this run as a one-page PDF", onclick: () => savePage(record) }));
+  if (record.ending === "allowance_used") actions.append(el("a", { className: "btn", href: config.repo_url, textContent: "Get the code" }));
+  const signals = record.leads.length ? [] : record.signals.map((signal) => el("div", { className: "signal" },
+    el("blockquote", { textContent: signal.quote }),
+    el("div", { className: "fine", textContent: `${signal.signal_type.replaceAll("_", " ")}, ${signal.signal_date}` })));
+  const changed = record.differences.length ? [el("ul", { className: "changed" }, ...record.differences.map((line) => el("li", { textContent: line })))] : [];
+  $("result").replaceChildren(el("p", { className: "ending", textContent: record.ending_words }), ...changed, ...signals, actions);
+}
+
+function drawSettings() {
+  const shipped = config.settings;
+  $("model").replaceChildren(...shipped.models.map((name) => el("option", { value: name, textContent: name, selected: name === shipped.model })));
+  $("types").replaceChildren(...shipped.types.map((type) => el("div", { className: "type" },
+    el("label", {}, el("input", { type: "checkbox", checked: true, name: type.name }), type.name.replaceAll("_", " ")),
+    el("input", { type: "text", value: type.counts_when, name: type.name, ariaLabel: `When ${type.name.replaceAll("_", " ")} counts` }))));
+  $("prompts").hidden = !shipped.prompts_editable;
+  $("prompts-elsewhere").hidden = shipped.prompts_editable;
+  $("prompts-link").href = config.repo_url;
+  $("extract-prompt").value = shipped.extract_prompt;
+  $("draft-prompt").value = shipped.draft_prompt;
+  $("problem").textContent = "";
+}
+
+function settingsChosen() {
+  const shipped = config.settings, chosen = { model: $("model").value };
+  chosen.types_off = [...$("types").querySelectorAll("input[type=checkbox]:not(:checked)")].map((box) => box.name);
+  chosen.counts_when = Object.fromEntries([...$("types").querySelectorAll("input[type=text]")]
+    .filter((box) => box.value !== shipped.types.find((type) => type.name === box.name).counts_when).map((box) => [box.name, box.value]));
+  if ($("extract-prompt").value !== shipped.extract_prompt) chosen.extract_prompt = $("extract-prompt").value;
+  if ($("draft-prompt").value !== shipped.draft_prompt) chosen.draft_prompt = $("draft-prompt").value;
+  return chosen;
+}
+
+function sourceChosen() {
+  const text = $("pasted-text").value.trim();
+  if ($("press").value.trim() && text) return { both: true };
+  const merchant = $("merchant").value.trim();
+  if ($("press").value.trim()) return { press_url: $("press").value.trim(), merchant: merchant || null };
+  return { pasted_text: text, pasted_date: $("pasted-date").value || null, merchant };
+}
+
+function sourceProblem(source) {
+  if (source.both) return "A run reads one source. Clear the link or the pasted text.";
+  if ((source.merchant ?? "").length > config.max_name_chars) return `The merchant's name can be at most ${config.max_name_chars} characters.`;
+  if (source.press_url) return "";
+  if (!source.pasted_text) return "Give a press page link, or paste some text.";
+  if (source.pasted_text.length > config.max_pasted_chars) return `Pasted text can be at most ${config.max_pasted_chars} characters.`;
+  return source.pasted_date && source.merchant ? "" : "Pasted text needs the merchant's name and its date.";
+}
+
+function settingsProblem(chosen) {
+  const { types, max_prompt_chars: most, max_counts_when_chars: mostWords } = config.settings;
+  if (chosen.types_off.length === types.length) return "Turn on at least one signal type.";
+  if (chosen.extract_prompt?.trim() === "" || chosen.draft_prompt?.trim() === "" || Object.values(chosen.counts_when).some((text) => !text.trim())) return "A setting can't be empty. Reset it to get the shipped text back.";
+  if ((chosen.extract_prompt ?? "").length > most || (chosen.draft_prompt ?? "").length > most) return `A prompt can be at most ${most} characters.`;
+  if (Object.values(chosen.counts_when).some((text) => text.length > mostWords)) return `A signal's wording can be at most ${mostWords} characters.`;
+  return "";
+}
+
+async function run(event) {
+  event.preventDefault();
+  const chosen = settingsChosen(), source = sourceChosen();
+  $("problem").textContent = sourceProblem(source);
+  if ($("problem").textContent) { $("paste").open = !source.press_url; return; }
+  $("problem").textContent = settingsProblem(chosen);
+  if ($("problem").textContent) { $("settings").open = true; return; }
+  $("run").disabled = true;
+  $("result").replaceChildren();
+  drawStages();
+  const products = [...$("products").querySelectorAll("input:checked")].map((box) => box.value);
+  try {
+    if (config.needs_key && $("key").value) {
+      const given = await fetch("/api/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: $("key").value }) });
+      if (!given.ok) throw new Error("key refused");
+      $("key").value = "";   // the box stays, so a mistyped key can be replaced
+    }
+    const answer = await fetch("/api/try", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...source, products, ...chosen }) });
+    if (answer.status === 400) {
+      $("result").replaceChildren(el("p", { className: "ending", textContent: "The server refused this input, so nothing ran. Check the link, the name and the settings." }));
+      $("run").disabled = false;
+      return;
+    }
+    if (answer.status === 429) {
+      $("result").replaceChildren(el("p", { className: "ending", textContent: "Too many runs from here just now. Wait ten minutes, then try again." }));
+      $("run").disabled = false;
+      return;
+    }
+    if (!answer.ok) throw new Error(`${answer.status}`);
+    const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+    let held = "", ended = false;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const parts = (held + value).split("\n");
+      held = parts.pop();
+      for (const part of parts.filter(Boolean)) {
+        const step = JSON.parse(part);
+        if (step.line) showLine(step.line);
+        if (step.record) { showRecord(step.record, step.review); ended = true; }
+      }
+    }
+    if (!ended) throw new Error("the run ended with no result");
+  } catch {
+    $("result").replaceChildren(el("p", { className: "ending", textContent: "The run stopped before it finished. Nothing was kept. Try again." }));
+  }
+  $("run").disabled = false;
+}
+
+(async () => {
+  try {
+    config = await (await fetch("/api/try")).json();
+  } catch {
+    $("form").replaceChildren(el("p", { textContent: "This page needs its server." }));
+    return;
+  }
+  $("key-field").hidden = !config.needs_key;
+  $("pasted-date").max = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);   // the visitor's own date
+  $("code-link").href = config.repo_url;
+  config.product_choices.forEach((name) => tick(name));
+  drawSettings();
+  $("reset").addEventListener("click", drawSettings);
+  $("examples").append("For example:", ...config.examples.map((id) => el("button", { className: "quiet", type: "button", textContent: config.known[id].name, onclick: () => useMerchant(config.known[id]) })));
+  $("press").addEventListener("change", () => {
+    const host = (() => { try { return new URL($("press").value).hostname; } catch { return ""; } })();
+    const known = Object.values(config.known).find((merchant) => new URL(merchant.press_url).hostname === host);
+    if (known) useMerchant({ ...known, press_url: $("press").value });
+    else if (filledIn) {   // the last merchant's ticks must not be cross-referenced against this one
+      $("merchant").value = "";
+      useMerchant({ press_url: $("press").value, name: "", products: [] });
+      filledIn = false;
+    }
+  });
+  $("form").addEventListener("submit", run);
+})();
+</script>
+</body>
+</html>

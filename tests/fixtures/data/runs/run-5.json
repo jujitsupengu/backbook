@@ -1,0 +1,25 @@
+{
+  "run_id": "run-5",
+  "started_at": "2026-11-12T04:44:52.605385Z",
+  "model": "claude-sonnet-5-5",
+  "prompt_version": "fd719141639c6125669f44056894f4514889eb0caa4dd3d7e9306978a0bc87ac",
+  "set_id": "claude-sonnet-5-5@fd719141639c",
+  "code_commit": "0000000000000000000000000000000000000000",
+  "knobs": {
+    "window_days": 180,
+    "min_chars": 40,
+    "max_per_account": 5,
+    "max_tokens": 8000,
+    "effort": "high",
+    "max_retries": 2
+  },
+  "labels_sha256": "990c80e2519df45f2dfec9c14f5a1e96b74ec4d6aa78d9ec3e034376faf976d7",
+  "complete": true,
+  "accounts": [
+    {"account_id": "northwind_retail", "signals": [{"signal_id": "northwind_retail:northwind_retail-04:business_model_change", "account_id": "northwind_retail", "run_id": "run-5", "item_id": "northwind_retail-04", "signal_type": "business_model_change", "tier": 1, "quote": "Northwind Retail today opened its marketplace to third-party sellers, including sellers based outside the United States, with more than 4,000 sellers live on the first day.", "quote_verified": true, "signal_date": "2026-10-22", "source_url": "https://news.northwind-retail.example/2026/northwind_retail-04", "reason": "Paragraph 1 states the launch.", "confidence": "high", "runs_present": [], "runs_finished": []}, {"signal_id": "northwind_retail:northwind_retail-05:agentic_commerce_launch", "account_id": "northwind_retail", "run_id": "run-5", "item_id": "northwind_retail-05", "signal_type": "agentic_commerce_launch", "tier": 1, "quote": "Northwind Retail will let shoppers complete a purchase inside an AI shopping assistant through instant checkout, starting with its electronics category in November.", "quote_verified": true, "signal_date": "2026-10-28", "source_url": "https://news.northwind-retail.example/2026/northwind_retail-05", "reason": "Paragraph 1 states the launch.", "confidence": "high", "runs_present": [], "runs_finished": []}], "none_reason": null, "no_data": false, "model_error": null, "dropped": 0, "usage": {"input_tokens": 900, "output_tokens": 120}},
+    {"account_id": "contoso_travel", "signals": [{"signal_id": "contoso_travel:contoso_travel-01:agentic_commerce_launch", "account_id": "contoso_travel", "run_id": "run-5", "item_id": "contoso_travel-01", "signal_type": "agentic_commerce_launch", "tier": 1, "quote": "Contoso Travel announced that travellers can now book hotels directly from an AI agent, using agent payments, beginning in November.", "quote_verified": true, "signal_date": "2026-10-30", "source_url": "https://press.contoso-travel.example/2026/contoso_travel-01", "reason": "Paragraph 1 states the launch.", "confidence": "high", "runs_present": [], "runs_finished": []}], "none_reason": null, "no_data": false, "model_error": null, "dropped": 0, "usage": {"input_tokens": 900, "output_tokens": 120}},
+    {"account_id": "tailspin_rides", "signals": [{"signal_id": "tailspin_rides:tailspin_rides-03:agentic_commerce_launch", "account_id": "tailspin_rides", "run_id": "run-5", "item_id": "tailspin_rides-03", "signal_type": "agentic_commerce_launch", "tier": 1, "quote": "Tailspin Rides is piloting a shopping agent that lets riders order and pay for meals from an AI assistant, with agent payments enabled in every pilot city.", "quote_verified": true, "signal_date": "2026-11-02", "source_url": "https://newsroom.tailspin-rides.example/2026/tailspin_rides-03", "reason": "Paragraph 1 states the launch.", "confidence": "high", "runs_present": [], "runs_finished": []}], "none_reason": null, "no_data": false, "model_error": null, "dropped": 0, "usage": {"input_tokens": 900, "output_tokens": 120}},
+    {"account_id": "fabrikam_market", "signals": [{"signal_id": "fabrikam_market:fabrikam_market-04:new_country", "account_id": "fabrikam_market", "run_id": "run-5", "item_id": "fabrikam_market-04", "signal_type": "new_country", "tier": 1, "quote": "Fabrikam Market has launched in Australia, opening its marketplace to local sellers and to buyers across the country from 3 November 2026.", "quote_verified": true, "signal_date": "2026-11-03", "source_url": "https://press.fabrikam-market.example/2026/fabrikam_market-04", "reason": "Paragraph 1 states the launch.", "confidence": "high", "runs_present": [], "runs_finished": []}], "none_reason": null, "no_data": false, "model_error": null, "dropped": 0, "usage": {"input_tokens": 900, "output_tokens": 120}},
+    {"account_id": "adventure_foods", "signals": [], "none_reason": "no announcement in these paragraphs", "no_data": false, "model_error": null, "dropped": 0, "usage": {"input_tokens": 900, "output_tokens": 120}}
+  ]
+}

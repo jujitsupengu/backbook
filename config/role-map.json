@@ -1,0 +1,103 @@
+{
+  "notes": "Titles, exclusions and weights are Fable's sales call of 5 Nov 2026 (high effort, unedited); the weights are guesses. A title entry lists words that count as the same rank, split by |. Lowercased, punctuation read as a space. size_band and domains were typed by Claude on 6 Nov 2026 from general knowledge: confirm before relying on them.",
+  "route": {
+    "new_country": "search",
+    "new_payment_method_or_currency": "existing_contact",
+    "new_licence": "search",
+    "business_model_change": "search",
+    "agentic_commerce_launch": "search",
+    "rival_provider_named": "existing_contact",
+    "payments_hiring": "existing_contact",
+    "expansion_guidance": "search",
+    "fraud_or_chargeback_initiative": "existing_contact"
+  },
+  "titles": {
+    "new_country": {
+      "champion": ["country manager|general manager|gm", "head of international expansion|head of international|vp international|vp of international", "head of payments|director of payments|payments lead"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments|head of payments|global head of payments", "cfo|chief financial officer"]
+    },
+    "new_payment_method_or_currency": {
+      "champion": ["head of payments|director of payments|payments lead", "payments product manager|product manager payments|payments pm", "treasurer|head of treasury"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments", "cfo|chief financial officer|treasurer"]
+    },
+    "new_licence": {
+      "champion": ["head of regulatory|head of compliance|director of regulatory|regulatory affairs", "head of payments|director of payments"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments", "general counsel|chief legal officer"]
+    },
+    "business_model_change": {
+      "champion": ["general manager marketplace|general manager of marketplace|gm marketplace|head of marketplace", "head of seller operations|head of seller|seller operations", "head of subscriptions|head of subscription"],
+      "buyer": ["vp of marketplace|vp marketplace|vice president of marketplace|vice president marketplace", "cfo|chief financial officer"]
+    },
+    "agentic_commerce_launch": {
+      "champion": ["head of digital commerce|head of conversational commerce|head of ecommerce|head of e commerce", "platform partnerships|head of partnerships|director of partnerships", "checkout product manager|product manager checkout|product manager commerce"],
+      "buyer": ["cpo|chief product officer|cdo|chief digital officer", "vp of ecommerce|vp ecommerce|vice president of ecommerce|vice president ecommerce"]
+    },
+    "rival_provider_named": {
+      "champion": ["head of payments|director of payments|payments lead"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments", "cfo|chief financial officer"]
+    },
+    "payments_hiring": {
+      "champion": ["head of payments operations|head of payments ops|payments operations", "head of payments|director of payments"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments|head of payments"]
+    },
+    "expansion_guidance": {
+      "champion": ["head of international|vp international|vp of international", "head of strategy|director of strategy"],
+      "buyer": ["cfo|chief financial officer", "coo|chief operating officer"]
+    },
+    "fraud_or_chargeback_initiative": {
+      "champion": ["head of payments risk|head of fraud|head of risk", "director of fraud|director of risk"],
+      "buyer": ["vp of payments|vp payments|vice president of payments|vice president payments", "cro|chief risk officer"]
+    }
+  },
+  "exclusions_global": ["intern", "associate", "analyst", "coordinator", "advisor", "adviser", "board member", "board director", "ceo", "chief executive", "consultant", "consulting", "agency"],
+  "exclusions": {
+    "new_country": ["marketing", "partner", "agency"],
+    "new_payment_method_or_currency": ["engineer", "developer"],
+    "new_licence": ["compliance analyst", "external counsel"],
+    "business_model_change": ["head of payments"],
+    "agentic_commerce_launch": ["machine learning", "ai research", "head of ai", "chief ai officer"],
+    "rival_provider_named": ["procurement", "vendor manager", "sourcing"],
+    "payments_hiring": ["recruiter", "recruiting", "talent"],
+    "expansion_guidance": ["investor relations"],
+    "fraud_or_chargeback_initiative": ["trust and safety", "trust safety"]
+  },
+  "weights": {"title_rank": [3, 2, 1], "department": 1, "seniority": 1, "region_matched": 1, "region_other": 0.5, "named_on_page": 3},
+  "floors": {"champion": 4, "champion_features": 2, "buyer": 3, "tie_gap": 1, "tie_under": 5},
+  "search_words": {
+    "new_country": ["international", "country", "payments", "expansion", "treasury"],
+    "new_payment_method_or_currency": ["payments", "payment methods", "treasury", "acceptance"],
+    "new_licence": ["regulatory", "compliance", "payments", "licensing"],
+    "business_model_change": ["marketplace", "seller", "subscriptions", "payments"],
+    "agentic_commerce_launch": ["commerce", "ecommerce", "digital", "partnerships", "checkout", "payments"],
+    "rival_provider_named": ["payments", "payment", "treasury"],
+    "payments_hiring": ["payments", "payment operations"],
+    "expansion_guidance": ["international", "strategy", "expansion"],
+    "fraud_or_chargeback_initiative": ["fraud", "risk", "chargeback", "payments"]
+  },
+  "department_words": {
+    "new_country": ["international", "country", "payments", "expansion", "regional"],
+    "new_payment_method_or_currency": ["payment", "payments", "treasury", "treasurer"],
+    "new_licence": ["regulatory", "compliance", "payments", "legal"],
+    "business_model_change": ["marketplace", "seller", "subscription", "subscriptions"],
+    "agentic_commerce_launch": ["commerce", "ecommerce", "e commerce", "digital", "conversational", "partnerships", "checkout"],
+    "rival_provider_named": ["payment", "payments"],
+    "payments_hiring": ["payment", "payments"],
+    "expansion_guidance": ["international", "strategy", "expansion"],
+    "fraud_or_chargeback_initiative": ["fraud", "risk", "chargeback", "payments"]
+  },
+  "seniority": {
+    "senior": ["head", "director", "vp", "vice president", "svp", "evp", "general manager", "gm", "country manager", "chief", "cfo", "coo", "cpo", "cdo", "cro", "treasurer"],
+    "junior": ["junior", "assistant", "specialist", "representative", "trainee", "graduate", "apprentice", "support"]
+  },
+  "results_per_search": 100,
+  "titles_needing_place": {"new_country": ["country manager", "general manager", "gm"]},
+  "search_seniorities": ["c_suite", "vp", "head", "director", "manager"],
+  "places": {"lead:fabrikam_market:fabrikam_market-04:new_country": "Australia"},
+  "size_band": {"northwind_retail": "over_10k", "tailspin_rides": "over_10k", "adventure_foods": "over_10k", "contoso_travel": "1k_10k", "fabrikam_market": "1k_10k"},
+  "buyer_exclusions": {
+    "under_1k": [],
+    "1k_10k": ["cfo", "coo", "cpo", "cdo", "cro", "chief"],
+    "over_10k": ["cfo", "coo", "cpo", "cdo", "cro", "chief", "group"]
+  },
+  "domains": {"northwind_retail": "northwind-retail.example", "contoso_travel": "contoso-travel.example", "tailspin_rides": "tailspin-rides.example", "fabrikam_market": "fabrikam-market.example"}
+}

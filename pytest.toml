@@ -1,0 +1,4 @@
+[pytest]
+strict = true
+testpaths = ["tests"]
+addopts = ["-ra"]
