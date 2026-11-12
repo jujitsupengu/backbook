@@ -293,7 +293,8 @@ class ExtractionRun(Record):
     set_id: str = Field(description="make_set_id(model, prompt_version): the runs that count together")
     code_commit: str
     knobs: dict[str, int | float | str] = Field(description="Every named constant the run read, with its value")
-    labels_sha256: Sha256 = Field(description="sha256 of the committed labels.json this run was made after")
+    labels_sha256: Sha256 = Field(description="sha256 of the committed labels.json this run was made after; of nothing for an unlabelled run")
+    labelled: bool = Field(default=True, description="False for a run made with --unlabelled: a company nobody has labelled, so no count can score it")
     complete: bool = Field(description="False when any merchant ended in model_error")
     accounts: list[AccountRun]
 

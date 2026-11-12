@@ -29,13 +29,28 @@ from backbook.eval import (
     read_verdicts,
     type_table,
 )
+from backbook.ensemble import read_set, set_is_labelled
 from backbook.labels import read_items
 from backbook.paths import data_dir
 from backbook.probe import WINDOW_DAYS
-from backbook.schemas import Account, CrossReference, Lead, RejectReasonType, SalesforceRecord, SetAside, Signal, SignalSet, Verdict, VerdictAction, make_lead_id
+from backbook.schemas import (
+    SIGNAL_TIER,
+    Account,
+    CrossReference,
+    Lead,
+    RejectReasonType,
+    SalesforceRecord,
+    SetAside,
+    Signal,
+    SignalSet,
+    SignalType,
+    Verdict,
+    VerdictAction,
+    make_lead_id,
+)
 from backbook.serve import closed_sets
-from backbook.xref import CoverageRow, find_row, load_coverage
 from backbook.vendor import VENDOR
+from backbook.xref import CoverageRow, find_row, load_coverage
 
 REFUSED = 3  # the same status eval and extract refuse with
 RECORD_DUE_DAYS = 7  # chosen: one weekly review cycle to send the first touch
@@ -148,17 +163,49 @@ def counts_view(report: Report, signals: list[Signal], names: dict[str, str], ve
     }
 
 
+UNMEASURED = "unmeasured"
+
+
+def unmeasured_view(signal_set: SignalSet, items: int, xrefs: dict[str, CrossReference], leads: list[Lead]) -> dict:
+    """The counts panel for a company nobody has labelled: what was read and found, and no result that needs a label."""
+    runs = read_set(signal_set.set_id)
+    read = sum(1 for account in runs[0].accounts if not account.no_data)
+    passed = sum(1 for row in xrefs.values() if row.result == "pass")
+    per_type = [["Signal type", "Tier", "Flagged", "Real, of those flagged", "Found, of those labelled"]]
+    per_type += [[kind.value.replace("_", " "), str(SIGNAL_TIER[kind]), str(sum(1 for s in signal_set.signals if s.signal_type == kind)), UNMEASURED, UNMEASURED] for kind in SignalType]
+    return {
+        "written": f"{max(run.started_at for run in runs):%Y-%m-%d %H:%M} UTC",
+        "status": UNMEASURED,
+        "merchants": f"{read} of {len(runs[0].accounts)}",
+        "funnel": [["merchants read", read], ["items pooled", items], ["signals flagged", len(signal_set.signals)], ["cross reference pass", passed], ["leads", len(leads)]],
+        "bars": [["Count", "Result", "Bar", "Reading"]],
+        "per_type": per_type,
+        "flips": UNMEASURED,
+        "dropped": sum(account.dropped for run in runs for account in run.accounts),
+        "first_touch": "pending",
+        "median_seconds": "pending",
+        "time_source": "pending",
+        "reversal": "Not measured: nobody has labelled this company's paragraphs.",
+        "other_sets": [],
+        "judge_agreement": "pending",
+        "marked_wrong": [],
+    }
+
+
 def build() -> tuple[str, list[str]]:
     """The file's text, and the verdicts that judged an older draft of a lead still on the page."""
     leads, verdicts = read_leads(), read_verdicts()
-    report = Report.model_validate_json((data_dir() / "eval-report.json").read_bytes())
+    signal_set = SignalSet.model_validate_json((data_dir() / "signals.json").read_bytes())
+    measured = set_is_labelled(signal_set.set_id)
+    report = Report.model_validate_json((data_dir() / "eval-report.json").read_bytes()) if measured else None
     accounts = {account.account_id: account for account in read_list("accounts.json", Account)}
     names = {account_id: account.name for account_id, account in accounts.items()}
     coverage = load_coverage(data_dir() / "coverage.json")
     xrefs = {row.signal_id: row for row in read_list("crossrefs.json", CrossReference)}
-    signals = SignalSet.model_validate_json((data_dir() / "signals.json").read_bytes()).signals
+    signals = signal_set.signals
     by_id = {signal.signal_id: signal for signal in signals}
-    texts = {item.item_id: item.text for item in read_items()}
+    pool = read_items()
+    texts = {item.item_id: item.text for item in pool}
     set_aside = read_list("set-aside.json", SetAside) if (data_dir() / "set-aside.json").exists() else []
     if unknown := {row.lead_id for row in set_aside} - {lead.lead_id for lead in leads}:
         raise ValueError(f"set-aside.json names leads that are not on the page: {sorted(unknown)}")
@@ -167,13 +214,13 @@ def build() -> tuple[str, list[str]]:
         for lead in leads
     ]  # fmt: skip
     body = {
-        "one_line": ONE_LINE.format(merchants=report.counts.merchants_read, days=WINDOW_DAYS),
+        "one_line": ONE_LINE.format(merchants=report.counts.merchants_read if report else len(accounts), days=WINDOW_DAYS),
         "record_due_days": RECORD_DUE_DAYS,
         "closed_sets": closed_lists(),
         "leads": rows,
         "verdicts": [verdict.model_dump(mode="json") for verdict in verdicts.values()],
         "set_aside": [row.model_dump(mode="json") for row in set_aside],
-        "counts": counts_view(report, signals, names, verdicts),
+        "counts": counts_view(report, signals, names, verdicts) if report else unmeasured_view(signal_set, len(pool), xrefs, leads),
     }
     lines = ",\n".join(f"  {json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}" for key, value in body.items())
     on_page = {lead.lead_id: draft_sha256(lead) for lead in leads}

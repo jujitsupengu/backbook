@@ -68,6 +68,11 @@ def read_set(set_id: str) -> list[ExtractionRun]:
     return runs
 
 
+def set_is_labelled(set_id: str) -> bool:
+    """False when a run of the set was made with --unlabelled: nobody labelled that company, so its counts are unmeasured."""
+    return all(run.labelled for run in read_set(set_id))
+
+
 def set_id_for(model: str, prompt_version: str) -> str:
     """The id this model and prompt's runs carry, since the service can name a dated model; else the id they will carry."""
     ids = {run.set_id for run in read_all_runs().values() if run.prompt_version == prompt_version and run.model.startswith(model)}

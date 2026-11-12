@@ -29,7 +29,7 @@ from typing import Literal, get_args
 
 from pydantic import AwareDatetime, Field, TypeAdapter, ValidationError
 
-from backbook.ensemble import DEFAULT_MODEL, RUNS_IN_A_SET, is_flip, read_run, signals_path, union
+from backbook.ensemble import DEFAULT_MODEL, RUNS_IN_A_SET, is_flip, read_run, set_is_labelled, signals_path, union
 from backbook.guard import verify_quote
 from backbook.labels import labels_path, problems, read_items, read_labels, read_rule_labels, rule_labels_path
 from backbook.paths import config_dir, data_dir
@@ -848,6 +848,10 @@ def main(argv: list[str] | None = None) -> int:
     if loaded := [name for name in HTTP_MODULES if name in sys.modules]:
         print(f"eval stopped, nothing written: an HTTP module is loaded ({', '.join(loaded)}), and the report must need no network", file=sys.stderr)
         return REFUSED
+    signals = data_dir() / "signals.json"
+    if signals.exists() and not set_is_labelled(set_id := SignalSet.model_validate_json(signals.read_bytes()).set_id):
+        print(f"eval: {set_id} was run without labels, so every count that needs one is unmeasured; nothing written. `backbook exhibit` shows the leads.")
+        return 0
     try:
         report = build_report()
     except (Stop, OSError, ValueError, KeyError, TypeError) as exc:

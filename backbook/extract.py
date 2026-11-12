@@ -61,12 +61,19 @@ def refusal() -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = argv or []
+    if "--unlabelled" in argv:  # a new company: nothing is labelled, so nothing it finds is scored, and the run says so
+        if labels_path().exists():
+            print(f"extract refused, no model was called: {labels_path().name} exists, so this company is measured; run without --unlabelled", file=sys.stderr)
+            return REFUSED
+        print("no labels: every count that needs one will read unmeasured")
+        return run_all(argv)
     if stops := refusal():
         print("extract refused, no model was called:", *stops, sep="\n", file=sys.stderr)
         return REFUSED
 
     print(f"labels complete: {counts_line(read_labels())}")
-    return run_all(argv or [])
+    return run_all(argv)
 
 
 # ---- the extractor, below the gate ----
@@ -262,6 +269,7 @@ def parse_args(args: list[str]) -> argparse.Namespace:
     parser.add_argument("--only", help="one merchant, one run, written to --out only")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--unlabelled", action="store_true", help="a company with no labels: the runs are stamped labelled false")
     return parser.parse_args(args)
 
 
@@ -296,7 +304,7 @@ def run_all(argv: list[str]) -> int:
     if not only and tree_is_dirty():
         print("tracked files are modified: commit them first, so code_commit says what ran", file=sys.stderr)
         return 2
-    version, labels_sha = prompt_version(), hashlib.sha256(labels_path().read_bytes()).hexdigest()
+    version, labels_sha = prompt_version(), hashlib.sha256(b"" if args.unlabelled else labels_path().read_bytes()).hexdigest()
     try:
         set_id = set_id_for(model, version)
         held = [] if only else read_set(set_id)  # the same prompt and model, so only what is missing is called
@@ -320,7 +328,7 @@ def run_all(argv: list[str]) -> int:
         return ExtractionRun(
             run_id=run_id, started_at=started, model=reported_model, prompt_version=version,
             set_id=make_set_id(reported_model, version), code_commit=commit, knobs=knobs(),
-            labels_sha256=labels_sha, complete=all(r.model_error is None for r in results), accounts=results,
+            labels_sha256=labels_sha, labelled=not args.unlabelled, complete=all(r.model_error is None for r in results), accounts=results,
         )
 
     for n in range(1, runs + 1):

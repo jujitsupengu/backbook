@@ -830,8 +830,10 @@ async function reviewMode(blank) {
     const [typeHead, ...typeRows] = counts.per_type;
     const missed = typeRows.filter((row) => row[0] !== "Total" && String(row[4]).startsWith("0 of"));
     return el("main", { className: "pane" }, el("div", { className: "pane-in" },
-      el("h2", { className: "doing-line", textContent: below.length ? "It still needs a person." : "It meets its bars, on a small sample." }),
-      text("doing-proof", `${plural(below.length, "bar", "bars")} of ${bars.length} missed, on ${read} merchants and one person's labels, so an account manager decides every lead. Status: ${counts.status}.`),
+      el("h2", { className: "doing-line", textContent: counts.status === "unmeasured" ? "Not measured yet." : below.length ? "It still needs a person." : "It meets its bars, on a small sample." }),
+      text("doing-proof", counts.status === "unmeasured"
+        ? `Nobody has labelled this company's paragraphs, so no count here is an accuracy result. ${read} customers read; an account manager decides every lead.`
+        : `${plural(below.length, "bar", "bars")} of ${bars.length} missed, on ${read} merchants and one person's labels, so an account manager decides every lead. Status: ${counts.status}.`),
       el("div", { className: "stats" }, ...bars.map((row) => el("div", { className: "stat" },
         text("stat-number", row[1]), text("stat-name", BAR_WORDS[row[0]] ?? row[0]), text("fine", `Bar: ${row[2]}. ${words(row[3])}.`)))),
       text("funnel", `${steps.join(" → ")}.${counts.first_touch.includes("pending") ? "" : ` First touch: ${counts.first_touch}.`}`),
