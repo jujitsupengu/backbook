@@ -202,6 +202,83 @@ class Account(Record):
         return self
 
 
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:[_-][a-z0-9]+)*$")]
+Domain = Annotated[str, StringConstraints(max_length=253, pattern=r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")]
+MAX_CUSTOMERS = 100  # the ceiling a run may ask for; the default is in customers.py
+
+
+class EvidenceQuote(Record):
+    """A sentence found whole on a page that was read. Every field is required: a claim with no page behind it is not kept."""
+
+    quote: str = Field(min_length=1, description="Word for word from the page's visible text (guard.verify_quote)")
+    url: str
+    read_at: AwareDatetime
+
+
+class CompanyRef(Record):
+    """The company the leads are for, as a person types it."""
+
+    domain: Domain
+    name: str | None = Field(default=None, description="Read from the company's own site when absent")
+
+
+class NamedCustomer(Record):
+    """A company the vendor's own public pages name as a customer. One with no whole quote is never written."""
+
+    customer_id: Slug
+    name: str = Field(min_length=1)
+    domain: Domain | None = Field(default=None, description="The customer's own site, when the page links or names it; absence means not found, never none")
+    evidence: EvidenceQuote
+    products_named: list[str] = Field(default=[], description="Vendor products the evidence page names for this customer; empty means the page names none")
+    source: Literal["public"] = "public"
+
+
+class ProductLine(Record):
+    """One thing the company sells, as its own pages say it."""
+
+    name: str = Field(min_length=1)
+    key: Slug = Field(description="The coverage row's key, and the signal list's `row KEY`")
+    words: str = Field(min_length=1, description="What it does, in plain words, for a reader who has not met its name")
+    evidence: EvidenceQuote
+
+
+class ProposedSignal(Record):
+    """One row of a signal list the model proposes from the profile. A person confirms the list before any stage reads it."""
+
+    name: Slug
+    tier: Tier
+    counts_when: str = Field(min_length=1)
+    keywords: str = Field(min_length=1, description="A regular expression; a paragraph enters the pool only if it matches")
+    product: str = Field(description="The name of one ProductLine in the same profile")
+
+    @model_validator(mode="after")
+    def _keywords_compile(self):
+        re.compile(self.keywords)
+        return self
+
+
+class CompanyProfile(Record):
+    """What the company sells and the signals worth watching, read from its own pages. `confirmed` is set by a person, never by a stage."""
+
+    company: CompanyRef
+    what_it_is: str = Field(min_length=1, description='Completes "an account manager at ...", such as "a data platform company"')
+    customer_team: str = Field(min_length=1, description="The team at a customer a first touch is addressed to")
+    products: list[ProductLine] = Field(min_length=1)
+    signals: list[ProposedSignal] = Field(min_length=1)
+    confirmed: bool = False
+
+    @model_validator(mode="after")
+    def _signals_point_at_products(self):
+        names = {product.name for product in self.products}
+        if len(self.signals) > MAX_SIGNAL_TYPES:
+            raise ValueError(f"at most {MAX_SIGNAL_TYPES} signal types: the label page types a signal with one key each")
+        if len({s.name for s in self.signals}) != len(self.signals) or len({p.key for p in self.products}) != len(self.products):
+            raise ValueError("signal names and product keys must each be distinct")
+        if stray := [s.name for s in self.signals if s.product not in names]:
+            raise ValueError(f"signals point at products the profile does not list: {stray}")
+        return self
+
+
 class Item(Record):
     """One numbered paragraph of a saved page, cut with no model involved."""
 

@@ -58,7 +58,7 @@ DEFAULT_DELAY_SECONDS = 5.0  # when the robots file names no delay; Litware Exch
 MIN_SLUG_HYPHENS = 2  # deeper in a site, an article's last path part is a sentence; a section's is one or two words
 BLOCK_RETRYABLE = (408, 425, 429)  # 4xx answers that mean "later"; every other 4xx is final
 
-PageKind = Literal["press", "article", "customer_story", "careers", "coverage"]
+PageKind = Literal["press", "article", "customer_story", "careers", "coverage", "company"]
 _VERSION = re.compile(r"^/((?:[a-z]{2}-[a-z]{2})|(?:[a-z]{2}/[a-z]{2}))(?:/|$)")
 _LD_DATE = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})')
 _DATE_META = {"article:published_time", "datepublished", "date", "publish_date", "publishdate", "og:published_time"}
