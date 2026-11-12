@@ -156,13 +156,15 @@ def _named_person(text: str) -> str | None:
     return f"it names a person: {name!r}" if name else None
 
 
-def _opening_question(body: str) -> str | None:
-    """The first paragraph is the one the merchant reads: its problem and why, as one question."""
+def _opening_question(body: str, name: str) -> str | None:
+    """The first paragraph is the one the merchant reads: its problem and why, as one question.
+    A full stop or exclamation mark inside the customer's own name ("Acme!") does not end a sentence."""
     paragraphs = [p.strip() for p in body.replace("\r\n", "\n").split("\n\n") if p.strip()]
     first = paragraphs[1] if len(paragraphs) > 1 else ""
     if not first.startswith("Do you have ") or " because " not in first:
         return 'its first paragraph is not "Do you have X, because Y?"'
-    if not first.endswith("?") or re.search(r"[.!?]\s", first):
+    plain = first.replace(name, re.sub(r"[.!?]", "", name)) if name else first
+    if not first.endswith("?") or re.search(r"[.!?]\s", plain):
         return "its first paragraph is not one sentence ending on a question"
     return None
 
@@ -185,20 +187,20 @@ def _paragraph_breaks(body: str) -> str | None:
     return None if paragraphs[-1].endswith("?") else "the last paragraph does not end on a question"
 
 
-CHECKS = {  # each check that FirstTouch.checks_passed can name, and what fails it: (body, the other words the model wrote, signal date)
-    "at_most_120_words": lambda body, rest, day: too_long(body),
-    "no_pricing_figure": lambda body, rest, day: pricing_figure(f"{body}\n{rest}"),
-    "no_person_name": lambda body, rest, day: _named_person(f"{body}\n{rest}"),
-    "cites_signal_date": lambda body, rest, day: _wrong_date(body, day),
-    "sender_role_account_manager": lambda body, rest, day: None if body.rstrip().endswith(SIGN_OFF) else f'it does not end "{SIGN_OFF}"',
-    "has_paragraph_breaks": lambda body, rest, day: _paragraph_breaks(body),
-    "opens_on_the_problem": lambda body, rest, day: _opening_question(body),
+CHECKS = {  # each check that FirstTouch.checks_passed can name, and what fails it: (body, the other words the model wrote, signal date, customer name)
+    "at_most_120_words": lambda body, rest, day, name: too_long(body),
+    "no_pricing_figure": lambda body, rest, day, name: pricing_figure(f"{body}\n{rest}"),
+    "no_person_name": lambda body, rest, day, name: _named_person(f"{body}\n{rest}"),
+    "cites_signal_date": lambda body, rest, day, name: _wrong_date(body, day),
+    "sender_role_account_manager": lambda body, rest, day, name: None if body.rstrip().endswith(SIGN_OFF) else f'it does not end "{SIGN_OFF}"',
+    "has_paragraph_breaks": lambda body, rest, day, name: _paragraph_breaks(body),
+    "opens_on_the_problem": lambda body, rest, day, name: _opening_question(body, name),
 }
 
 
-def check_failures(body: str, rest: str, signal_date: date) -> list[str]:
+def check_failures(body: str, rest: str, signal_date: date, name: str) -> list[str]:
     """Why a draft cannot stand, one line each. An empty list is what lets a lead list every check as passed."""
-    return [why for check in CHECKS.values() if (why := check(body, rest, signal_date))]
+    return [why for check in CHECKS.values() if (why := check(body, rest, signal_date, name))]
 
 
 def other_words(subject: str, why_now: str, what_to_check: str, meddpicc: MEDDPICC) -> str:
@@ -324,7 +326,7 @@ def draft_lead(plan: Planned, rank: int, client, model: str, spend: Spend, syste
             spend.add(usage)
         if error:
             return error
-        failures = check_failures(draft.body, other_words(draft.subject, draft.why_now, draft.what_to_check_internally, draft.meddpicc), plan.signal.signal_date)
+        failures = check_failures(draft.body, other_words(draft.subject, draft.why_now, draft.what_to_check_internally, draft.meddpicc), plan.signal.signal_date, plan.account.name)
         if not failures:
             return make_lead(plan, draft, rank)
         why = "; ".join(failures)
@@ -347,7 +349,7 @@ def still_fits(lead: Lead, plan: Planned) -> bool:
     """An earlier draft stands in only if it is about the same quote, date and product, and passes the checks as they are now."""
     rest = other_words(lead.first_touch.subject, lead.why_now, lead.what_to_check_internally, lead.meddpicc)
     same = (lead.quote, lead.signal_date, lead.product) == (plan.signal.quote, plan.signal.signal_date, plan.xref.product)
-    return same and not check_failures(lead.first_touch.body, rest, plan.signal.signal_date)
+    return same and not check_failures(lead.first_touch.body, rest, plan.signal.signal_date, plan.account.name)
 
 
 def write_leads(leads: list[Lead]) -> None:
