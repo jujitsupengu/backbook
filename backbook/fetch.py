@@ -168,6 +168,12 @@ def _is_markup(body: str) -> bool:
     return not head.startswith(("<?xml", "<rss", "{", "["))
 
 
+def _is_binary(body: str) -> bool:
+    """A file served at a page's address (a PDF, an image, a zip) decodes as noise: it has no visible text to read."""
+    head = body[:4000]
+    return head.lstrip().startswith("%PDF") or head.count("\ufffd") > len(head) // 50
+
+
 def _cache_path(url: str) -> Path:
     return CACHE / f"{hashlib.sha256(url.encode()).hexdigest()[:16]}.json"
 
@@ -188,7 +194,7 @@ def _absolute(base: str, link: str) -> str | None:
 def _to_page(saved: dict) -> Page:
     fields = {**saved, "version": _version(saved.get("final_url"))}
     body = saved.get("body", "")
-    if body and _is_markup(body):
+    if body and _is_markup(body) and not _is_binary(body):
         fields["text"], links, declared = read_html(body)
         base = saved.get("final_url") or saved["url"]
         fields["links"] = list(dict.fromkeys(url for link in links if (url := _absolute(base, link))))
