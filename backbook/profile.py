@@ -118,7 +118,8 @@ def kept_profile(answer: ProfileAnswer, domain: str, pages: dict) -> tuple[Compa
 def taxonomy_text(profile: CompanyProfile) -> str:
     """The signal list in the format every stage reads (schemas.py): the table, the disqualifiers, the keywords and the products."""
     name = profile.company.name
-    rows = "\n".join(f"| {s.tier} | {s.name} | {s.product} | {s.counts_when} |" for s in profile.signals)
+    cell = lambda text: text.replace("|", "/").replace("\n", " ")  # noqa: E731 - a table cell cannot hold a pipe or a line break
+    rows = "\n".join(f"| {s.tier} | {s.name} | {cell(s.product)} | {cell(s.counts_when)} |" for s in profile.signals)
     keys = {p.name: p.key for p in profile.products}
     keywords = "\n".join(f"{s.name}: {s.keywords}" for s in profile.signals)
     routes = "\n".join(f"{s.name}: row {keys[s.product]} -> {s.product}" for s in profile.signals)
