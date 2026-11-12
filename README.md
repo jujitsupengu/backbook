@@ -22,9 +22,8 @@ uv run pytest
 
 ## Settings to review before use
 
-- `backbook/draft.py`, `backbook/tryit.py`, `config/judge-guide.md` and `backbook/exhibit.py` name a placeholder vendor ("Acme Pay"). Put your company's name and products there.
-- `backbook/fetch.py` `COVERAGE_HOST` is the host of your own coverage pages.
-- `config/taxonomy.md` is the signal list; `config/role-map.json` holds the people-stage titles and weights.
+- `config/vendor.json` is your company: name, site, what it is, the customer team a first touch goes to, and each product's first-touch template. The example is a fictional payments company, Acme Pay.
+- `config/taxonomy.md` is the signal list: types, the keyword patterns that pick paragraphs, and the product each type points at. `config/role-map.json` holds the people-stage titles and weights.
 
 ## Hosting the try page
 

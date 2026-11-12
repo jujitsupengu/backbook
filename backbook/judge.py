@@ -24,6 +24,7 @@ from backbook.ensemble import write_records
 from backbook.eval import JUDGE_GUIDE, JudgeFile, judge_path, lead_sha256, read_judge_file, read_leads
 from backbook.labels import read_items
 from backbook.schemas import TAXONOMY, JudgeRow, Lead, Record, positive_cap
+from backbook.vendor import VENDOR
 
 BASE_URL = "https://api.deepseek.com"
 MAX_OUTPUT_TOKENS = 8000  # a score and one sentence need far less; this model thinks first by default, which is taken to count against this
@@ -56,7 +57,9 @@ class JudgeFailed(Exception):
 
 def guide() -> str:
     text = TAXONOMY.read_text(encoding="utf-8")
-    return JUDGE_GUIDE.read_text(encoding="utf-8").strip().format(taxonomy=text[text.index("## Signal types") : text.index("## Ideal customer")].strip())
+    return JUDGE_GUIDE.read_text(encoding="utf-8").strip().format(
+        taxonomy=text[text.index("## Signal types") : text.index("## Ideal customer")].strip(), vendor=VENDOR.name, what_it_is=VENDOR.what_it_is
+    )
 
 
 def judge_input(lead: Lead, texts: dict[str, str]) -> JudgeInput:

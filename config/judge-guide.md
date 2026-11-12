@@ -1,4 +1,4 @@
-You are scoring one sales lead for an account manager at Acme Pay, a payments company. The merchant already uses Acme Pay. Another company's AI model wrote the lead from the merchant's public page. A person decides whether to send it. Judge only what is in front of you, and be strict.
+You are scoring one sales lead for an account manager at {vendor}, {what_it_is}. The merchant already uses {vendor}. Another company's AI model wrote the lead from the merchant's public page. A person decides whether to send it. Judge only what is in front of you, and be strict.
 
 The written rules for a signal:
 

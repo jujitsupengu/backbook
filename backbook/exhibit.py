@@ -35,6 +35,7 @@ from backbook.probe import WINDOW_DAYS
 from backbook.schemas import Account, CrossReference, Lead, RejectReasonType, SalesforceRecord, SetAside, Signal, SignalSet, Verdict, VerdictAction, make_lead_id
 from backbook.serve import closed_sets
 from backbook.xref import CoverageRow, find_row, load_coverage
+from backbook.vendor import VENDOR
 
 REFUSED = 3  # the same status eval and extract refuse with
 RECORD_DUE_DAYS = 7  # chosen: one weekly review cycle to send the first touch
@@ -42,11 +43,7 @@ RECORD_SOURCE = "Back-book signal, public page"
 RECORD_NEXT_STEP = "Send the first touch; confirm the four AM fields"
 VALUE_BASIS = "Extra routed volume times this merchant's net take rate. Not sized here: routed volume is internal. Payment volume is never revenue."
 ONE_LINE = "Your engine finds merchants in market for a first deal. This is the back-book twin: {merchants} merchants you name publicly, {days} days of their own press."
-PRODUCT_WORDS = {  # what each product does, in plain words, for a reader who has not met its name
-    "Local acquiring": "Processing the merchant's card payments inside that country, under Acme Pay's own licence there.",
-    "Agentic commerce support": "Taking payments when an AI agent does the shopping on a customer's behalf.",
-    "Smart Approvals": "Acme Pay's AI tool that learns from transactions to get more payments approved at lower cost.",
-}
+PRODUCT_WORDS = {product: copy.words for product, copy in VENDOR.products.items() if copy.words}  # what each product does, in plain words (config/vendor.json)
 _NOTE_TEXT = re.compile(r"- \S+ (\S+): (.+)")
 
 

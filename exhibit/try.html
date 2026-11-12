@@ -99,7 +99,7 @@
       <input id="merchant" type="text" autocomplete="off">
     </div>
     <div class="field">
-      <span class="label" id="products-label">What they already use with Acme Pay. Leave it empty if you're not sure: you'll still see their signals, but no lead.</span>
+      <span class="label" id="products-label">What they already use with you. Leave it empty if you're not sure: you'll still see their signals, but no lead.</span>
       <div class="ticks" id="products" role="group" aria-labelledby="products-label"></div>
     </div>
     <div class="field" id="key-field" hidden>
@@ -136,8 +136,8 @@
   <ol id="stages" aria-live="polite"></ol>
   <div id="result" aria-live="polite"></div>
   <footer>
-    <p class="fine">One pass over one merchant's public pages, usually a minute or two, with no accuracy score. It assumes the merchant is already a Acme Pay customer. Nothing is kept once you close this tab.</p>
-    <p class="fine">An exhibit built from public pages. It is not affiliated with or endorsed by Acme Pay. <a id="code-link">The code</a>.</p>
+    <p class="fine">One pass over one merchant's public pages, usually a minute or two, with no accuracy score. It assumes the merchant is already your customer. Nothing is kept once you close this tab.</p>
+    <p class="fine">An exhibit built from public pages. It is not affiliated with or endorsed by any company it names. <a id="code-link">The code</a>.</p>
   </footer>
 </main>
 <section id="sheet"></section>
@@ -202,7 +202,7 @@ function savePage(record) {   // the counts, quotes and subject lines come strai
     ...part("What it found", el("p", { textContent: report.found }), ...signals, ...(more > 0 ? [el("p", { className: "fine", textContent: `And ${more} more.` })] : [])),
     ...(record.leads.length ? part("Leads drafted", el("ul", {}, ...record.leads.map((lead) => el("li", { textContent: clipped(lead.first_touch.subject, 70) })))) : []),
     ...(record.differences.length ? part("Changed from the shipped settings", el("ul", {}, ...record.differences.slice(0, SHEET_CHANGES).map((line) => el("li", { textContent: clipped(line, 85) }))), ...(record.differences.length > SHEET_CHANGES ? [el("p", { className: "fine", textContent: `And ${record.differences.length - SHEET_CHANGES} more.` })] : [])) : []),
-    el("p", { className: "fine note", textContent: `${report.written_by ? `The two passages were written by ${report.written_by} from this run's record; check them against the figures and quotes here, which are the record's own.` : "The figures and quotes here are the record's own."} One pass, with no accuracy score. It assumes the merchant is already a Acme Pay customer. Not affiliated with or endorsed by Acme Pay.` }),
+    el("p", { className: "fine note", textContent: `${report.written_by ? `The two passages were written by ${report.written_by} from this run's record; check them against the figures and quotes here, which are the record's own.` : "The figures and quotes here are the record's own."} One pass, with no accuracy score. It assumes the merchant is already your customer. Not affiliated with or endorsed by any company it names.` }),
   );
   const title = document.title;
   document.title = `backbook-run-${record.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${record.started_at.slice(0, 10)}`;   // the name a browser offers for the PDF

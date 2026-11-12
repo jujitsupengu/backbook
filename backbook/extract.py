@@ -44,6 +44,7 @@ from backbook.schemas import (
     make_set_id,
     positive_cap,
 )
+from backbook.vendor import VENDOR
 
 REFUSED = 3  # not the 2 of an unknown subcommand
 
@@ -78,7 +79,7 @@ PRICE_PER_MTOK = {  # US dollars per million tokens, input then output; the cap 
     "claude-opus-5-5": (4.0, 20.0),
 }
 
-SYSTEM = f"""You read numbered paragraphs from one merchant's public press pages and decide which of them, if any, are sales signals for an account manager at a payments company.
+SYSTEM = f"""You read numbered paragraphs from one merchant's public press pages and decide which of them, if any, are sales signals for an account manager at {VENDOR.what_it_is}.
 
 A signal is a public, dated announcement by a merchant already signed that opens a sales conversation. Use only the signal types below. Apply the disqualifiers first: a yes to any one throws the paragraph out, even if it looks like a signal.
 

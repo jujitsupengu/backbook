@@ -24,7 +24,7 @@ from typing import Literal
 from pydantic import AwareDatetime, TypeAdapter, model_validator
 
 from backbook.ensemble import DEFAULT_MODEL, read_set, signals_path, union
-from backbook.fetch import DATA, Page, cached_coverage
+from backbook.fetch import COVERAGE_HOST, DATA, Page, cached_coverage
 from backbook.guard import verify_quote
 from backbook.paths import data_dir
 from backbook.probe import WINDOW_DAYS, _dates_in
@@ -161,7 +161,7 @@ def build_rows(pages: list[Page]) -> tuple[list[CoverageRow], int]:
     """Every row the saved pages support, and how many candidate rows were dropped."""
     methods, products, markets = [], [], []
     for page in pages:
-        path = page.url.split("www.acmepay.example", 1)[-1]
+        path = page.url.split(COVERAGE_HOST, 1)[-1]
         slug = path.rsplit("/", 1)[-1]
         if method := _METHOD.search(path):
             methods.append(_method_row(page, method[1]))

@@ -1,0 +1,35 @@
+{
+  "name": "Acme Pay",
+  "domain": "acmepay.example",
+  "what_it_is": "a payments company",
+  "customer_team": "payments team",
+  "products": {
+    "Local acquiring": {
+      "template": "Problem: card payments from buyers in that country to get approved there. Say we hold a local acquiring licence in that country, in plain words. Outcome: its card payments in that country acquired under a licence in that country, rather than from outside it. Say it sits beside what it already runs with us. Ask whether a walk-through of a local setup would be useful.",
+      "words": "Processing the merchant's card payments inside that country, under Acme Pay's own licence there."
+    },
+    "Processing in that jurisdiction": {
+      "template": "Problem: payments to take there under the new licence. Say what we offer for processing in that place, in plain words. Outcome: its payments there processed in that place under our licence, rather than routed from elsewhere. Say it sits beside what it already runs with us. Ask whether a conversation about the setup there would be useful."
+    },
+    "A second provider for that region": {
+      "template": "Problem: payments in that region that depend on one provider. Do not criticise the provider named. Say what we offer in that market, in plain words. Outcome: a second route for that region's payments, rather than depending on one provider. Say it sits beside what it already runs with us. Ask whether a conversation about a second provider there would be useful."
+    },
+    "Alternative payment methods": {
+      "template": "Problem: customers who want to pay that way to take at checkout. Say we support that method, in plain words. Outcome: customers paying that way accepted on the integration it already has with us, rather than a new integration for that method. Say it runs on that integration. Ask whether it would help to run it there."
+    },
+    "Agentic commerce support": {
+      "template": "Problem: orders that begin outside its own checkout and still have to be paid. Say what we have adopted for agentic commerce, in plain words. Outcome: orders an agent places paid through what it already runs with us, rather than a payments setup built only for that channel. Say it sits beside what it already runs with us. Ask whether a conversation about how those orders are paid would be useful.",
+      "words": "Taking payments when an AI agent does the shopping on a customer's behalf."
+    },
+    "Smart Approvals": {
+      "template": "Problem: more of its payments to get approved, at lower cost. Say what Smart Approvals does, in plain words. Outcome: more of the payments it already takes approved, at lower processing cost, without its team building that optimisation itself. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful.",
+      "words": "Acme Pay's AI tool that learns from transactions to get more payments approved at lower cost."
+    },
+    "Fraud Shield": {
+      "template": "Problem: which payments to let through and which to stop. Say what Fraud Shield does, in plain words. Outcome: genuine payments let through and bad ones stopped as part of the setup it already runs with us, rather than a separate fraud tool for its team to run. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful."
+    },
+    "Payouts": {
+      "template": "Problem: more sellers to pay, in more countries. Say what Payouts does, in plain words. Outcome: sellers paid through one integration as more countries come on, rather than a payout setup per country. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful."
+    }
+  }
+}

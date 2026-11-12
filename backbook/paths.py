@@ -1,6 +1,6 @@
 """Where a company's folder is. Every stage asks this module for config/ and data/; none builds the path itself.
 
-BACKBOOK_HOME names the company folder (default: this repo's prototype/ folder, where Acme Pay's files
+BACKBOOK_HOME names the company folder (default: this repo's folder, where the example company's files
 already sit). data/ and config/ are under it. exhibit/ and evals/ sit beside data/, so they follow it too.
 BACKBOOK_DATA still overrides the data folder alone.
 """

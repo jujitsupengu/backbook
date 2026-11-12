@@ -50,13 +50,14 @@ from backbook.schemas import (
     pricing_figure,
     too_long,
 )
+from backbook.vendor import VENDOR
 from backbook.xref import PRODUCTS_WITH_A_ROW, CoverageRow, account_score, cross_reference, crossrefs_path, find_row, load_coverage, read_accounts, read_signals
 
 MAX_TOKENS = 8000  # thinking counts against this: a lead with thin facts used all of 4000 twice, and its answer is about 400 words
 EFFORT = "high"  # as in the extractor: Sonnet 5.5's default, written down so it is sent the same to any model
 MAX_ATTEMPTS = 2  # one rewrite, told what failed; a second failure is a lead left out and counted, not a loop that spends
 DRAFT_WORD_TARGET = FIRST_TOUCH_MAX_WORDS - 20  # the model counts words loosely, so it is asked for fewer than the limit
-SIGN_OFF = "Your Acme Pay account manager"
+SIGN_OFF = f"Your {VENDOR.name} account manager"
 
 _CAPITALISED_PAIR = r"[A-Z][\w’'-]+\s+[A-Z][\w’'-]+"
 _NAME_THEN_TITLE = re.compile(rf"\b({_CAPITALISED_PAIR}),?\s+(?:CEO|Chief|Founder|President|Head)\b")
@@ -64,23 +65,14 @@ _SAID_THEN_NAME = re.compile(rf"\bsaid\s+({_CAPITALISED_PAIR})")
 _ANOTHER_PAIR = re.compile(_CAPITALISED_PAIR)
 _NAME_REACH = 60  # characters past the title: "Head of U.S. Payments, Corie Barry" is 34. Not a sentence, since "Dr." and a wrapped line do not end one
 
-TEMPLATES = {  # one per product: what the three paragraphs say, in order. The "rather than" clause is what makes the outcome a benefit; keep it
-    "Local acquiring": "Problem: card payments from buyers in that country to get approved there. Say we hold a local acquiring licence in that country, in plain words. Outcome: its card payments in that country acquired under a licence in that country, rather than from outside it. Say it sits beside what it already runs with us. Ask whether a walk-through of a local setup would be useful.",
-    "Processing in that jurisdiction": "Problem: payments to take there under the new licence. Say what we offer for processing in that place, in plain words. Outcome: its payments there processed in that place under our licence, rather than routed from elsewhere. Say it sits beside what it already runs with us. Ask whether a conversation about the setup there would be useful.",
-    "A second provider for that region": "Problem: payments in that region that depend on one provider. Do not criticise the provider named. Say what we offer in that market, in plain words. Outcome: a second route for that region's payments, rather than depending on one provider. Say it sits beside what it already runs with us. Ask whether a conversation about a second provider there would be useful.",
-    "Alternative payment methods": "Problem: customers who want to pay that way to take at checkout. Say we support that method, in plain words. Outcome: customers paying that way accepted on the integration it already has with us, rather than a new integration for that method. Say it runs on that integration. Ask whether it would help to run it there.",
-    "Agentic commerce support": "Problem: orders that begin outside its own checkout and still have to be paid. Say what we have adopted for agentic commerce, in plain words. Outcome: orders an agent places paid through what it already runs with us, rather than a payments setup built only for that channel. Say it sits beside what it already runs with us. Ask whether a conversation about how those orders are paid would be useful.",
-    "Smart Approvals": "Problem: more of its payments to get approved, at lower cost. Say what Smart Approvals does, in plain words. Outcome: more of the payments it already takes approved, at lower processing cost, without its team building that optimisation itself. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful.",
-    "Fraud Shield": "Problem: which payments to let through and which to stop. Say what Fraud Shield does, in plain words. Outcome: genuine payments let through and bad ones stopped as part of the setup it already runs with us, rather than a separate fraud tool for its team to run. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful.",
-    "Payouts": "Problem: more sellers to pay, in more countries. Say what Payouts does, in plain words. Outcome: sellers paid through one integration as more countries come on, rather than a payout setup per country. Say it sits beside what it already runs with us. Ask whether a conversation about it would be useful.",
-}
+TEMPLATES = {product: copy.template for product, copy in VENDOR.products.items()}  # config/vendor.json
 
 if set(TEMPLATES) != PRODUCTS_WITH_A_ROW:  # found here, not as a KeyError part-way through a paid run
     raise RuntimeError("every product the cross-reference can pass needs a first-touch template")
 
-SYSTEM = f"""You draft one expansion lead for an account manager at Acme Pay, a payments company. The merchant already uses Acme Pay. A person reads your draft, decides whether to send it, and may change it. You never send anything.
+SYSTEM = f"""You draft one expansion lead for an account manager at {VENDOR.name}, {VENDOR.what_it_is}. The merchant already uses {VENDOR.name}. A person reads your draft, decides whether to send it, and may change it. You never send anything.
 
-Use only the facts you are given: the merchant's own sentence and its date, the product, the sentence from Acme Pay's public page, and what the merchant's public customer story lists. Add nothing you know from elsewhere. Invent no figure, no customer result and no claim about the product beyond that page sentence.
+Use only the facts you are given: the merchant's own sentence and its date, the product, the sentence from {VENDOR.name}'s public page, and what the merchant's public customer story lists. Add nothing you know from elsewhere. Invent no figure, no customer result and no claim about the product beyond that page sentence.
 
 Fields:
 - why_now: one or two sentences saying what the merchant announced, when, and why that opens a conversation about this product.
@@ -94,11 +86,11 @@ Fields:
 - body: the first message, as below.
 
 The body:
-- at most {DRAFT_WORD_TARGET} words, from the merchant's account manager to its payments team, written as that account manager speaking for Acme Pay: say "we" and "our", never "Acme Pay's public page says" or "our page says". You are not quoting a website; you work there.
+- at most {DRAFT_WORD_TARGET} words, from the merchant's account manager to its {VENDOR.customer_team}, written as that account manager speaking for {VENDOR.name}: say "we" and "our", never "{VENDOR.name}'s public page says" or "our page says". You are not quoting a website; you work there.
 - is laid out as lines: "Hello," alone on the first line, then a blank line, then three paragraphs with one blank line between each, then a blank line, then "{SIGN_OFF}" alone on the last line. Each paragraph is one or two sentences.
 - paragraph one, the problem and why: one sentence only, a question, in this shape: "Do you have <the problem the template names, in this merchant's terms>, because <merchant> announced on <date> that <what it announced>?". Give the date written exactly as you are told to write it. That date is the date on the merchant's page, which is when it said so and not when the thing happened: write "announced on" or "dated", and never say something launched or happened on that date. A job posting is what the merchant published, not what it suggests: write "because your job posting dated <date> is for <the role>".
 - paragraph two, how we help and what you get: names the product and says in plain words what it does, using only what the page sentence says. Then one sentence beginning "For you, that means" that gives the Outcome the template names: what the merchant gets, then "rather than" or "without" and what it would otherwise have to build, run or depend on. "Handled", "supported" or the product's name on its own is not an outcome. Reason only from the announcement, the page sentence and what the merchant's public customer story lists; no speed, coverage, volume or result the page sentence does not state, and no promise.
-- paragraph three, why Acme Pay, then the question: one sentence saying the product sits beside what the merchant already runs with us, naming what the merchant's public customer story lists, so it is an addition to the setup it already has rather than a new provider. Then one question asking whether a conversation would be useful rather than who owns something. That question is the last line before the sign-off.
+- paragraph three, why {VENDOR.name}, then the question: one sentence saying the product sits beside what the merchant already runs with us, naming what the merchant's public customer story lists, so it is an addition to the setup it already has rather than a new provider. Then one question asking whether a conversation would be useful rather than who owns something. That question is the last line before the sign-off.
 - follows the template you are given.
 - names no person, in any field. Refer to roles only.
 - holds no price, fee, percentage or other figure about cost or performance."""
@@ -107,9 +99,9 @@ USER = """Merchant: {merchant}
 Its sentence, public and dated: "{quote}"
 Write the date exactly as: {written_date}
 Product to raise: {product}
-Acme Pay's public page says: "{page_sentence}"
+VENDOR_NAME's public page says: "{page_sentence}"
 The merchant's public customer story lists as in use: {in_use}
-Template for the body: {template}"""
+Template for the body: {template}""".replace("VENDOR_NAME", VENDOR.name)
 
 
 class Planned(NamedTuple):

@@ -38,12 +38,13 @@ from backbook.urlguard import (
     robots_allows,
     robots_unreadable,
 )
+from backbook.vendor import VENDOR
 
 DATA = data_dir()
 CACHE = DATA / "cache"
 LOG = DATA / "fetch-log.jsonl"
 
-COVERAGE_HOST = "www.acmepay.example"
+COVERAGE_HOST = f"www.{VENDOR.domain}"  # config/vendor.json
 COVERAGE_ACCOUNT = "coverage"
 SITEMAP = f"https://{COVERAGE_HOST}/sitemap.xml"
 COVERAGE_PAGE = re.compile(r"/(payment-methods(/[^/]+)?|products/[^/]+|solutions/[^/]+|technology/payouts)$")
