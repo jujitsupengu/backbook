@@ -42,3 +42,35 @@ Answer each one. A yes throws the item out, even if it looks like a signal.
 | Owning function | A role, such as head of payments, never a named person |
 | Timing triggers | The tier-one signals above |
 | Disqualifiers | The tests above |
+
+## Keywords
+
+A paragraph enters the pool only if one of these patterns finds it (case ignored). A type marked [jobs] is matched against job postings, and only it is.
+
+```
+new_country: \b(launch(es|ed|ing)? in|now (live|available) in|live in|expand(s|ed|ing)? (in)?to|rolled out (in|to)|arriv(es|ed) in) (the )?(?-i:[A-Z])|\benter(s|ed|ing)? (the )?\w+ market\b
+new_payment_method_or_currency: \b(payment methods?|pay with|now accepts?|digital wallets?|apple pay|google pay|paypal|venmo|klarna|buy now,? pay later|bnpl|pix|upi|stablecoins?|usdc|local currenc(y|ies)|new currenc(y|ies))\b
+new_licence: \b(licen[cs]es?|licen[cs]ed|charter|regulatory approval|authori[sz]ation|authori[sz]ed by|e-money|mica)\b
+business_model_change: \b(marketplace|subscriptions?|membership)\b
+agentic_commerce_launch: \b(agentic|ai agents?|shopping agents?|instant checkout|agent payments?|chatgpt)\b
+rival_provider_named: \b((?-i:Stripe|Adyen|Worldpay|Braintree|Fiserv)|payment (service )?providers?|payment processors?|psp|acquirers?)\b
+payments_hiring [jobs]: \b(payments?|acquiring|checkout|billing|chargebacks?)\b
+expansion_guidance: \b(plans? to (launch|enter|expand)|will (launch|enter|expand)|new markets?|international expansion|expan(d|sion) (in)?to|coming to|later this year|next year)\b
+fraud_or_chargeback_initiative: \b(fraud|chargebacks?|scams?|payment disputes?)\b
+```
+
+## Products
+
+What each type points at, and the coverage row that says the company sells it. `market` reads the one country the quote names, `method` the one payment method it names, `row KEY` the product row with that key. `if WORD:` applies a choice only when the quote holds that word. No row means unknown.
+
+```
+new_country: market -> Local acquiring
+new_payment_method_or_currency: method -> Alternative payment methods
+new_licence: market -> Processing in that jurisdiction
+business_model_change: if marketplace: row payouts -> Payouts ; if subscription: row smart-approvals -> Smart Approvals
+agentic_commerce_launch: row agentic_commerce -> Agentic commerce support
+rival_provider_named: market -> A second provider for that region
+payments_hiring: row smart-approvals -> Smart Approvals
+expansion_guidance: market -> Local acquiring
+fraud_or_chargeback_initiative: row fraud-shield -> Fraud Shield
+```

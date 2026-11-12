@@ -28,7 +28,7 @@ from backbook.fetch import DATA, Page, cached_coverage
 from backbook.guard import verify_quote
 from backbook.paths import data_dir
 from backbook.probe import WINDOW_DAYS, _dates_in
-from backbook.schemas import SIGNAL_PRODUCT, Account, CrossReference, Record, Signal, SignalSet, SignalType
+from backbook.schemas import SIGNAL_PRODUCT, SIGNAL_ROUTES, Account, CrossReference, Record, Signal, SignalSet
 
 COVERAGE = DATA / "coverage.json"
 MIN_ROWS = 60  # the company's pages list over 50 countries and dozens of methods; fewer means the loader misread them
@@ -55,28 +55,7 @@ TIER_ONE_WEIGHT = 3  # chosen: a tier-one signal names a product directly, so on
 TIER_TWO_WEIGHT = 1  # chosen: the unit the tier-one weight is measured in; equal scores rank the tier-one lead first (draft.py)
 NAMES_NO_PRODUCT = {"no named product", "digital payments platform", "global payment acceptance"}  # a story saying only these cannot show a product is absent
 
-_MARKET_PRODUCTS = {  # signal types that point at a place named in the quote
-    "new_country": "Local acquiring",
-    "expansion_guidance": "Local acquiring",
-    "new_licence": "Processing in that jurisdiction",
-    "rival_provider_named": "A second provider for that region",
-}
-_PRODUCT_TYPES = {  # signal types that point at one product whatever the quote says
-    "agentic_commerce_launch": "Agentic commerce support",
-    "payments_hiring": "Smart Approvals",
-    "fraud_or_chargeback_initiative": "Fraud Shield",
-}
-_PRODUCT_ROWS = {  # the coverage row each product is covered by
-    "Agentic commerce support": "agentic_commerce",
-    "Smart Approvals": "smart-approvals",
-    "Fraud Shield": "fraud-shield",
-    "Payouts": "payouts",
-}
-METHOD_PRODUCT = "Alternative payment methods"
-PRODUCTS_WITH_A_ROW = {*_MARKET_PRODUCTS.values(), *_PRODUCT_TYPES.values(), *_PRODUCT_ROWS, METHOD_PRODUCT}  # what a pass can name
-_DECIDED_IN_FIND_ROW = {"new_payment_method_or_currency", "business_model_change"}
-if set(_MARKET_PRODUCTS) | set(_PRODUCT_TYPES) | _DECIDED_IN_FIND_ROW != set(SignalType):
-    raise RuntimeError("every signal type on the signal list needs a product here, and every type here must be on the list")
+PRODUCTS_WITH_A_ROW = {route.product for routes in SIGNAL_ROUTES.values() for route in routes}  # what a pass can name, from the signal list
 _SCOPED_ACQUIRING = re.compile(r"(?:\w+ )?acquiring in (?:the )?(.+)", re.IGNORECASE)
 
 
@@ -252,19 +231,15 @@ def _method_row_named(quote: str, rows: list[CoverageRow]) -> CoverageRow | None
 
 def find_row(signal: Signal, rows: list[CoverageRow]) -> tuple[str, CoverageRow | None]:
     """The product a signal points at, and the coverage row that says the company sells it. No row means unknown."""
-    kind = signal.signal_type.value
-    if kind in _MARKET_PRODUCTS:
-        return _MARKET_PRODUCTS[kind], _market_row(signal.quote, rows)
-    if kind == "new_payment_method_or_currency":  # the table names methods, never currencies, so a currency stays unknown
-        return METHOD_PRODUCT, _method_row_named(signal.quote, rows)
-    if kind == "business_model_change":
-        quote = signal.quote.lower()
-        product = "Payouts" if "marketplace" in quote else "Smart Approvals" if "subscription" in quote else None
-    else:
-        product = _PRODUCT_TYPES[kind]
-    if product is None:
+    quote = signal.quote.lower()
+    route = next((route for route in SIGNAL_ROUTES[signal.signal_type] if route.word is None or route.word in quote), None)
+    if route is None:
         return SIGNAL_PRODUCT[signal.signal_type], None
-    return product, next((row for row in rows if row.kind == "product" and row.key == _PRODUCT_ROWS[product]), None)
+    if route.kind == "market":
+        return route.product, _market_row(signal.quote, rows)
+    if route.kind == "method":  # the table names methods, never currencies, so a currency stays unknown
+        return route.product, _method_row_named(signal.quote, rows)
+    return route.product, next((row for row in rows if row.kind == "product" and row.key == route.key), None)
 
 
 def _acquiring_in_use(country: str, account: Account, rows: list[CoverageRow]) -> bool | None:

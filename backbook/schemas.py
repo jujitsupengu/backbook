@@ -12,7 +12,7 @@ import re
 from datetime import date
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NamedTuple
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -41,6 +41,60 @@ _SIGNAL_ROWS = read_signal_rows()
 SignalType = StrEnum("SignalType", {name: name for _, name, _ in _SIGNAL_ROWS})
 SIGNAL_TIER: dict[SignalType, int] = {SignalType(name): tier for tier, name, _ in _SIGNAL_ROWS}
 SIGNAL_PRODUCT: dict[SignalType, str] = {SignalType(name): product for _, name, product in _SIGNAL_ROWS}
+
+
+class Route(NamedTuple):
+    """One choice from the signal list's Products section: when the quote holds `word` (or always), the product and how its coverage row is found."""
+
+    word: str | None
+    kind: Literal["market", "method", "row"]
+    key: str | None
+    product: str
+
+
+_ROUTE = re.compile(r"(?:if (?P<word>[\w-]+): )?(?P<kind>market|method|row (?P<key>[\w-]+)) -> (?P<product>.+)")
+
+
+def _block(text: str, heading: str) -> list[str]:
+    """The lines of the fenced block under `## heading`."""
+    if f"## {heading}\n" not in text:
+        raise ValueError(f"{TAXONOMY.name}: no {heading} section")
+    section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    if section.count("```") < 2:
+        raise ValueError(f"{TAXONOMY.name}: the {heading} section has no fenced block")
+    return [line for line in section.split("```")[1].splitlines() if line.strip()]
+
+
+def _per_type(lines: list[str], heading: str) -> dict[str, tuple[str, str]]:
+    """{type: (marker, rest)} for lines `type [marker]: rest`; every type on the list exactly once."""
+    found: dict[str, tuple[str, str]] = {}
+    for line in lines:
+        match = re.fullmatch(r"(\w+)(?: \[(\w+)\])?: (.+)", line.strip())
+        if not match or match[1] not in SignalType.__members__ or match[1] in found:
+            raise ValueError(f"{TAXONOMY.name}: {heading} line is not a new type on the list: {line!r}")
+        found[match[1]] = (match[2] or "", match[3])
+    if set(found) != set(SignalType.__members__):
+        raise ValueError(f"{TAXONOMY.name}: {heading} must name every signal type; missing {sorted(set(SignalType.__members__) - set(found))}")
+    return found
+
+
+def _routes(text: str) -> list[Route]:
+    routes = []
+    for part in text.split(" ; "):
+        match = _ROUTE.fullmatch(part.strip())
+        if not match:
+            raise ValueError(f"{TAXONOMY.name}: a Products choice is not `[if WORD: ](market | method | row KEY) -> Product`: {part!r}")
+        routes.append(Route(match["word"], match["kind"].split()[0], match["key"], match["product"].strip()))
+    return routes
+
+
+_LIST_TEXT = TAXONOMY.read_text(encoding="utf-8")
+_KEYWORD_LINES = _per_type(_block(_LIST_TEXT, "Keywords"), "Keywords")
+SIGNAL_KEYWORDS: dict[SignalType, re.Pattern[str]] = {SignalType(name): re.compile(rest, re.IGNORECASE) for name, (_, rest) in _KEYWORD_LINES.items()}
+JOB_TYPES: frozenset[SignalType] = frozenset(SignalType(name) for name, (marker, _) in _KEYWORD_LINES.items() if marker == "jobs")
+SIGNAL_ROUTES: dict[SignalType, list[Route]] = {
+    SignalType(name): _routes(rest) for name, (_, rest) in _per_type(_block(_LIST_TEXT, "Products"), "Products").items()
+}
 
 AM_TO_CONFIRM = "AM to confirm"
 AmToConfirm = Literal["AM to confirm"]

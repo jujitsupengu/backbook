@@ -19,7 +19,6 @@ feed is the only source of the hiring signal and press paragraphs would otherwis
 from __future__ import annotations
 
 import json
-import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
@@ -32,7 +31,14 @@ from pydantic import Field, model_validator
 from backbook.fetch import DATA, FetchResult, Page, cached_merchants, read_html
 from backbook.labels import pool_record_path, pool_sha256, read_items, read_labels
 from backbook.probe import WINDOW_DAYS, _dates_in
-from backbook.schemas import SIGNAL_TIER, Item, Record, SignalType
+from backbook.schemas import (
+    JOB_TYPES,
+    SIGNAL_KEYWORDS,
+    SIGNAL_TIER,
+    Item,
+    Record,
+    SignalType,
+)
 
 ITEMS = DATA / "items.json"
 
@@ -50,25 +56,9 @@ MAX_DATE_LINE_CHARS = 40  # a line this short holding a date is a date heading o
 # Adventure Foods links PDFs off the list and prints date, title, summary. Litware Exchange refuses many articles and
 # prints title, author, date, summary, so the two lines above a date belong to the next date and are left out.
 # Other list pages print dates in other places; their articles carry the same text with the right date.
-LIST_PAGE_LINES_ABOVE_DATE = {"www.adventure_foodsgroup.com": 0, "www.litware_exchange.com": 2}
+LIST_PAGE_LINES_ABOVE_DATE: dict[str, int] = {}  # host: lines above a date that belong to the next entry, for a list page whose layout was read
 
-KEYWORDS: dict[SignalType, re.Pattern[str]] = {
-    SignalType(name): re.compile(pattern, re.I)
-    for name, pattern in {
-        "new_country": r"\b(launch(es|ed|ing)? in|now (live|available) in|live in|expand(s|ed|ing)? (in)?to|rolled out (in|to)|arriv(es|ed) in) (the )?(?-i:[A-Z])|\benter(s|ed|ing)? (the )?\w+ market\b",
-        "new_payment_method_or_currency": r"\b(payment methods?|pay with|now accepts?|digital wallets?|apple pay|google pay|paypal|venmo|klarna|buy now,? pay later|bnpl|pix|upi|stablecoins?|usdc|local currenc(y|ies)|new currenc(y|ies))\b",
-        "new_licence": r"\b(licen[cs]es?|licen[cs]ed|charter|regulatory approval|authori[sz]ation|authori[sz]ed by|e-money|mica)\b",
-        "business_model_change": r"\b(marketplace|subscriptions?|membership)\b",
-        "agentic_commerce_launch": r"\b(agentic|ai agents?|shopping agents?|instant checkout|agent payments?|chatgpt)\b",
-        "rival_provider_named": r"\b((?-i:Stripe|Adyen|Worldpay|Braintree|Fiserv)|payment (service )?providers?|payment processors?|psp|acquirers?)\b",
-        "payments_hiring": r"\b(payments?|acquiring|checkout|billing|chargebacks?)\b",
-        "expansion_guidance": r"\b(plans? to (launch|enter|expand)|will (launch|enter|expand)|new markets?|international expansion|expan(d|sion) (in)?to|coming to|later this year|next year)\b",
-        "fraud_or_chargeback_initiative": r"\b(fraud|chargebacks?|scams?|payment disputes?)\b",
-    }.items()
-}
-if set(KEYWORDS) != set(SignalType):
-    raise RuntimeError("every signal type on the signal list needs a keyword pattern")
-HIRING = SignalType("payments_hiring")
+KEYWORDS = SIGNAL_KEYWORDS  # from the signal list's Keywords section
 
 
 class Candidate(NamedTuple):
@@ -143,8 +133,8 @@ def paragraphs(result: FetchResult, quiet: bool = False) -> list[Candidate]:
 def _hits(candidate: Candidate) -> set[SignalType]:
     """A job line can only be the hiring signal; a press paragraph can be anything but."""
     if candidate.is_job:
-        return {HIRING} if KEYWORDS[HIRING].search(candidate.text) else set()
-    return {kind for kind, pattern in KEYWORDS.items() if kind != HIRING and pattern.search(candidate.text)}
+        return {kind for kind in JOB_TYPES if KEYWORDS[kind].search(candidate.text)}
+    return {kind for kind, pattern in KEYWORDS.items() if kind not in JOB_TYPES and pattern.search(candidate.text)}
 
 
 def _rank(candidate: Candidate) -> tuple:
