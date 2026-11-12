@@ -417,7 +417,7 @@ const FILED_STORE = "backbook-verdicts-filed";   // the filed verdicts that brow
 const DAY_MS = 86400000;
 const NOT_THEIRS = "An exhibit built from public pages. It is not affiliated with or endorsed by any company it names, and nothing here is sent to anyone.";
 const NEVER_ALONE = "Never alone: money movement, merchant-facing messages, pricing or contract terms, secrets, card or personal data, deletes.";
-const THE_PATH = "Week one: 3 to 5 North America account managers start, and the Head of Revenue, North America signs the baseline, target and stop date. Day 10: onto a company-controlled tool, once approved. Day 30: look back at deals already signed. Day 45: won, lost or not worth pursuing.";
+const THE_PATH = "Start with a few account managers and a written baseline, target and stop date. Look back at day 30 at deals already signed, and at day 45 at which leads were won, lost or not worth pursuing.";
 const WEEKLY = "In the pilot a new list arrives every week.";
 
 // The words a person sees. The stored values stay as the record shapes declare them.
@@ -837,9 +837,9 @@ async function reviewMode(blank) {
       text("funnel", `${steps.join(" → ")}.${counts.first_touch.includes("pending") ? "" : ` First touch: ${counts.first_touch}.`}`),
       el("div", { className: "trio" },
         el("div", {}, text("heading-small", "What we count"),
-          el("p", { textContent: "Leads used and opportunities created, read at day 45 against a week-one baseline. And account managers who come back each week: Stripe reports 83% weekly active on its own internal tool." })),
+          el("p", { textContent: "Leads used and opportunities created, read at day 45 against a week-one baseline, and how many account managers come back each week." })),
         el("div", {}, text("heading-small", "What it is worth"),
-          el("p", { textContent: "The volume lever in revenue = volume × fee: about $26m a year per point of wallet share, an estimate. Used by the account manager, owned by the Head of Revenue, North America." })),
+          el("p", { textContent: "More of what existing customers already buy, found from their own news. Not sized here: the value of a lead depends on figures only your own records hold." })),
         el("div", {}, text("heading-small", "What it reads"),
           el("p", { textContent: "Public company pages only. The code refuses a quote that is not on the page, a Salesforce record without an accept, and a person field." }))),
       el("div", { className: "block" }, text("heading-small", "Where it went wrong"),

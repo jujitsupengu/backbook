@@ -43,7 +43,7 @@ _NEWS = "/newsroom/"
 _NEWS_PRODUCTS = {"vendor-adopts-acp": "agentic_commerce"}  # a product with no page of its own, only its announcement
 _GLOBAL_COUNT = re.compile(r"^(?:Over )?\d+ (processing currencies|domestic processing countries|settlement currencies)$")
 _REGIONS_LINE = re.compile(r"^Licensed acquiring in APAC, MEA, UK and EEA")
-_REGIONS = ("apac", "menap", "uk_and_eea")  # the US on that line is a country, so it needs a newsroom item below
+_REGIONS = ("apac", "mea", "uk_and_eea")  # the US on that line is a country, so it needs a newsroom item below
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _ALIASES = {  # "America" is left out: it would also match "North America", which is a region
     "United States": ("US", "U.S.", "USA", "U.S.A.", "United States"),

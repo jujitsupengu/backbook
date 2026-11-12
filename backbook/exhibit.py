@@ -42,7 +42,7 @@ RECORD_DUE_DAYS = 7  # chosen: one weekly review cycle to send the first touch
 RECORD_SOURCE = "Back-book signal, public page"
 RECORD_NEXT_STEP = "Send the first touch; confirm the four AM fields"
 VALUE_BASIS = "Extra routed volume times this merchant's net take rate. Not sized here: routed volume is internal. Payment volume is never revenue."
-ONE_LINE = "Your engine finds merchants in market for a first deal. This is the back-book twin: {merchants} merchants you name publicly, {days} days of their own press."
+ONE_LINE = "Leads from your existing customers' own news: {merchants} customers you name publicly, {days} days of their own press."
 PRODUCT_WORDS = {product: copy.words for product, copy in VENDOR.products.items() if copy.words}  # what each product does, in plain words (config/vendor.json)
 _NOTE_TEXT = re.compile(r"- \S+ (\S+): (.+)")
 
