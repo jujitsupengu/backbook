@@ -26,12 +26,20 @@ uv run pytest
 - `backbook/fetch.py` `COVERAGE_HOST` is the host of your own coverage pages.
 - `config/taxonomy.md` is the signal list; `config/role-map.json` holds the people-stage titles and weights.
 
+## Hosting the try page
+
+`api/try.py` and `vercel.json` host the try page on Vercel. A deployment ships your own `data/accounts.json` and `data/coverage.json` (run `probe` and `xref` first), and needs a key in a workspace with a hard monthly limit, because anyone with the link can spend it.
+
+## Tests
+
+`uv run pytest` runs on `tests/fixtures/data`, a fictional company written by the real stages with a scripted model. No network, no key.
+
 ## Safety
 
 - Fetching follows `robots.txt`, waits between requests and refuses private addresses (`backbook/urlguard.py`).
 - Model spend stops at `--max-usd`.
 - People data from a vendor goes to `data/people/` (or `$BACKBOOK_PEOPLE`), which git ignores; the stage refuses any folder git would track.
-- Public pages are other organisations' content. Keep scraped text and model output out of public repositories.
+- Public pages are other organisations' content. `data/`, `evals/` and `exhibit/data.js` are git-ignored so a run's scraped text, model output and labels stay on your machine.
 
 ## Licence
 
