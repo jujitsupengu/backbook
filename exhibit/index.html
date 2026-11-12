@@ -494,7 +494,9 @@ async function reviewMode(blank) {
     .sort((a, b) => setAside.has(a.lead_id) - setAside.has(b.lead_id));
   const malformed = data.leads.length - leads.length;
   if (!leads.length) {
-    stop(el("h1", { textContent: "No merchants with news worth a call" }), el("p", { textContent: `Hidden as malformed: ${malformed}.` }));
+    const read = counts?.funnel?.find(([name]) => name === "items pooled")?.[1];
+    stop(el("h1", { textContent: "No customers with news worth a call" }),
+      el("p", { textContent: `0 leads${read === undefined ? "" : ` from ${read} items read`}. Hidden as malformed: ${malformed}.` }));
     return;
   }
   document.body.classList.add("rv");

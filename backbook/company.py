@@ -13,6 +13,7 @@ stage keeps what it has paid for or fetched.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -78,7 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         ("exhibit",),
     ]
     for step in filter(None, steps):
-        if status := stage(*step):
+        if (status := stage(*step)) and step[0] == "draft" and json.loads((data_dir() / "leads.json").read_text(encoding="utf-8")) == []:
+            continue  # no customer announced anything that passed: 0 leads is a result, and the page says so
+        if status:
             print(f"company stopped at {step[0]} (exit {status}); run the same command again to resume", file=sys.stderr)
             return status
     print(f"done: open {home() / 'exhibit' / 'index.html'}")

@@ -307,7 +307,8 @@ def fetch(account: Account, fetcher: Fetcher) -> FetchResult:
     press_url, story_url = account.links[0].url, account.links[1].url
     press = fetcher.page(account.account_id, "press", press_url)
     pages = [press]
-    pages += [fetcher.page(account.account_id, "article", link) for link in article_links(press)]
+    links = article_links(press) or article_links(press, under_list=True)  # the wider rule, as sources chose the page by, when the narrow one finds none
+    pages += [fetcher.page(account.account_id, "article", link) for link in links]
     pages.append(fetcher.page(account.account_id, "customer_story", story_url))
     if account.careers_feed:
         pages.append(fetcher.page(account.account_id, "careers", account.careers_feed.url))
