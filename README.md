@@ -4,6 +4,24 @@ Reads your customers' public press pages and careers feeds, keeps only signals w
 
 This repository ships code and configuration only. It contains no scraped pages, model runs, labels or customer data; every run writes its own data under the folder you point it at.
 
+## Your company, from its domain
+
+```
+export ANTHROPIC_API_KEY=...
+export BACKBOOK_HOME=~/leads/yourco          # one folder per company; this repository's own folders are never written
+uv run backbook company yourco.com --max-usd 1             # reads your site, proposes products and a signal list, stops
+# read $BACKBOOK_HOME/data/profile.json, edit it if needed, then:
+uv run backbook company yourco.com --max-usd 1 --confirm   # customers, their press pages, signals, leads, review page
+open $BACKBOOK_HOME/exhibit/index.html
+```
+
+It finds the customers your own public pages name (each kept only with a sentence found whole on the page), each
+customer's press page (a home page that does not name the customer is "not found", so a namesake is never read),
+and drafts a first email for each dated announcement that points at a product you sell. Nobody has labelled a new
+company's paragraphs, so every accuracy count on the review page reads "unmeasured". `--max-usd` caps each paid
+stage. A stopped run resumes when the same command is run again. Strike a wrong customer in
+`data/accounts.json` (`"kept": false` with your reason) and it stays struck.
+
 ## Setup
 
 Python 3.12, [uv](https://docs.astral.sh/uv/), and your own `ANTHROPIC_API_KEY` for the stages that call a model.
