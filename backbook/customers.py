@@ -26,7 +26,7 @@ from backbook.extract import PRICE_PER_MTOK, Spend
 from backbook.guard import normalize, verify_quote
 from backbook.paths import data_dir
 from backbook.schemas import Domain, EvidenceQuote, NamedCustomer, positive_cap
-from backbook.site import fetcher_for, home_page, locale_of, pick, same_site_links, sitemap_urls
+from backbook.site import as_domain, fetcher_for, home_page, locale_of, pick, same_site_links, sitemap_urls
 
 REFUSED = 3
 MAX_PAGES = 40  # chosen: a customers index, its stories and a year of press releases; at the 5 s delay about four minutes
@@ -98,13 +98,8 @@ def kept(found: FoundCustomer, page_text: str, url: str, read_at: datetime, vend
         return None
     if names_a_person(found.quote, found.name):
         return None
-    domain = (found.domain or "").lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").strip("/") or None
-    try:
-        domain = TypeAdapter(Domain).validate_python(domain) if domain else None
-    except ValueError:
-        domain = None
     return NamedCustomer(
-        customer_id=customer_id(found.name), name=found.name, domain=domain,
+        customer_id=customer_id(found.name), name=found.name, domain=as_domain(found.domain),
         evidence=EvidenceQuote(quote=found.quote, url=url, read_at=read_at), products_named=found.products_named,
     )
 

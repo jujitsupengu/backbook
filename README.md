@@ -16,7 +16,8 @@ open $BACKBOOK_HOME/exhibit/index.html
 ```
 
 It finds the customers your own public pages name (each kept only with a sentence found whole on the page), each
-customer's press page (a home page that does not name the customer is "not found", so a namesake is never read),
+customer's press page (a site the model guesses is read only when its home page names the customer and the model,
+shown that home page, says it is the same organisation; otherwise the customer is "not found" with the reason),
 and drafts a first email for each dated announcement that points at a product you sell. Nobody has labelled a new
 company's paragraphs, so every accuracy count on the review page reads "unmeasured". `--max-usd` caps each paid
 stage. A stopped run resumes when the same command is run again. Strike a wrong customer in

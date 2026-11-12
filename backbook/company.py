@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
             return status
     steps = [
         ("customers", args.domain, *cap) if not (data_dir() / "customers.json").exists() else None,
-        ("sources", "--max", args.customers),
+        ("sources", "--max", args.customers, *cap),
         ("fetch",),
         ("items",),
         ("extract", "--unlabelled", *cap),

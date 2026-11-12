@@ -9,9 +9,21 @@ from __future__ import annotations
 import re
 import urllib.parse
 
+from pydantic import TypeAdapter
+
 from backbook.fetch import Fetcher, Page, PageKind
+from backbook.schemas import Domain
 
 MAX_SITEMAP_URLS = 5000  # a sitemap past this is read only this far; the pages wanted are near the top of a site's own paths
+
+
+def as_domain(text: str | None) -> str | None:
+    """A plain domain from what a page or a model wrote ("https://www.example.com/" gives "example.com"); None when it is not one."""
+    bare = (text or "").strip().lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").strip("/")
+    try:
+        return TypeAdapter(Domain).validate_python(bare) if bare else None
+    except ValueError:
+        return None
 
 
 def hosts_for(domain: str) -> set[str]:
