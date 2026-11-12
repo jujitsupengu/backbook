@@ -67,7 +67,7 @@ _NAME_REACH = 60  # characters past the title: "Head of U.S. Payments, Corie Bar
 
 TEMPLATES = {product: copy.template for product, copy in VENDOR.products.items()}  # config/vendor.json
 
-if set(TEMPLATES) != PRODUCTS_WITH_A_ROW:  # found here, not as a KeyError part-way through a paid run
+if PRODUCTS_WITH_A_ROW - set(TEMPLATES):  # found here, not as a KeyError part-way through a paid run; a product no signal points at may keep its template
     raise RuntimeError("every product the cross-reference can pass needs a first-touch template")
 
 SYSTEM = f"""You draft one expansion lead for an account manager at {VENDOR.name}, {VENDOR.what_it_is}. The merchant already uses {VENDOR.name}. A person reads your draft, decides whether to send it, and may change it. You never send anything.
