@@ -1,4 +1,4 @@
-# backbook
+# backbook: GTM expansion-lead signals from your customers' public press pages
 
 Reads your customers' public press pages and careers feeds, keeps only signals whose whole quote appears in the text it read, cross-references them against your company's public coverage pages, and drafts expansion leads for an account manager to accept, reject or edit.
 
