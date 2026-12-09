@@ -14,7 +14,7 @@ data/people/
 
 # Local working state: plans, task notes and agent settings stay on the machine that made them.
 .claude/
-dev/active/
+dev/
 Backlog.md
 progress.json
 graphify-out/
