@@ -1,6 +1,6 @@
 """One command from a company's domain reaches the review page, with every lead quoting its customer's own page and no count measured.
 
-Claim: `backbook company` on a fictional vendor, run through the real entry point and every real stage in its own process,
+Claim: `expansion-signals company` on a fictional vendor, run through the real entry point and every real stage in its own process,
 writes at least three leads whose quotes are whole sentences of the items they name, and a review page whose counts read
 "unmeasured". Fails when any stage drops or renames a field the next one reads. Fakes: the web and the model only
 (tests/fakeworld/sitecustomize.py), at the names test_tryit replaces.
@@ -11,17 +11,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backbook.guard import verify_quote
-from backbook.run import main
+from expansion_signals.guard import verify_quote
+from expansion_signals.run import main
 
 FAKES = Path(__file__).parent / "fakeworld"
 
 
 def test_company_chain_reaches_leads(tmp_path: Path, monkeypatch):
     home = tmp_path / "globex"
-    monkeypatch.delenv("BACKBOOK_DATA", raising=False)
-    monkeypatch.setenv("BACKBOOK_HOME", str(home))
-    monkeypatch.setenv("BACKBOOK_FAKE_WORLD", "1")
+    monkeypatch.delenv("EXPANSION_DATA", raising=False)
+    monkeypatch.setenv("EXPANSION_HOME", str(home))
+    monkeypatch.setenv("EXPANSION_FAKE_WORLD", "1")
     monkeypatch.setenv("PYTHONPATH", str(FAKES))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-key")
 

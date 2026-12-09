@@ -6,7 +6,7 @@
   "functions": {
     "api/try.py": {
       "maxDuration": 300,
-      "includeFiles": "{backbook/**,config/**,data/accounts.json,data/coverage.json}"
+      "includeFiles": "{expansion_signals/**,config/**,data/accounts.json,data/coverage.json}"
     }
   },
   "headers": [

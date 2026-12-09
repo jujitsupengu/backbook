@@ -4,6 +4,6 @@ Report a vulnerability through GitHub's private vulnerability reporting on this 
 
 Areas that matter most:
 
-- `backbook/urlguard.py`: the private-address check that stops the fetcher reaching internal hosts.
-- `backbook/serve_try.py` and `api/try.py`: the hosted try page spends the deployer's `ANTHROPIC_API_KEY`. Run it only on a key in a workspace with a hard monthly limit.
-- `backbook/people_store.py`: people data from a vendor must stay in a git-ignored folder.
+- `expansion_signals/urlguard.py`: the private-address check that stops the fetcher reaching internal hosts.
+- `expansion_signals/serve_try.py` and `api/try.py`: the hosted try page spends the deployer's `ANTHROPIC_API_KEY`. Run it only on a key in a workspace with a hard monthly limit.
+- `expansion_signals/people_store.py`: people data from a vendor must stay in a git-ignored folder.

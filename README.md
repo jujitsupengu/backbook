@@ -1,4 +1,4 @@
-# backbook: GTM expansion-lead signals from your customers' public press pages
+# expansion-signals: GTM expansion-lead signals from your customers' public press pages
 
 Reads your customers' public press pages and careers feeds, keeps only signals whose whole quote appears in the text it read, cross-references them against your company's public coverage pages, and drafts expansion leads for an account manager to accept, reject or edit.
 
@@ -8,11 +8,11 @@ This repository ships code and configuration only. It contains no scraped pages,
 
 ```
 export ANTHROPIC_API_KEY=...
-export BACKBOOK_HOME=~/leads/yourco          # one folder per company; this repository's own folders are never written
-uv run backbook company yourco.com --max-usd 1             # reads your site, proposes products and a signal list, stops
-# read $BACKBOOK_HOME/data/profile.json, edit it if needed, then:
-uv run backbook company yourco.com --max-usd 1 --confirm   # customers, their press pages, signals, leads, review page
-open $BACKBOOK_HOME/exhibit/index.html
+export EXPANSION_HOME=~/leads/yourco          # one folder per company; this repository's own folders are never written
+uv run expansion-signals company yourco.com --max-usd 1             # reads your site, proposes products and a signal list, stops
+# read $EXPANSION_HOME/data/profile.json, edit it if needed, then:
+uv run expansion-signals company yourco.com --max-usd 1 --confirm   # customers, their press pages, signals, leads, review page
+open $EXPANSION_HOME/exhibit/index.html
 ```
 
 It finds the customers your own public pages name (each kept only with a sentence found whole on the page), each
@@ -30,14 +30,14 @@ Python 3.12, [uv](https://docs.astral.sh/uv/), and your own `ANTHROPIC_API_KEY` 
 ```
 uv sync
 cp config/merchants.example.md config/merchants.md   # then list your own customers
-uv run backbook probe          # fetchability only; never stores page text
-uv run backbook fetch          # saves pages under data/cache (git-ignored)
-uv run backbook items          # picks the dated paragraphs that mention a signal keyword
-uv run backbook extract --dry-run   # the prompt and the number of calls, no call
+uv run expansion-signals probe          # fetchability only; never stores page text
+uv run expansion-signals fetch          # saves pages under data/cache (git-ignored)
+uv run expansion-signals items          # picks the dated paragraphs that mention a signal keyword
+uv run expansion-signals extract --dry-run   # the prompt and the number of calls, no call
 uv run pytest
 ```
 
-`BACKBOOK_HOME=/path/to/folder` points every command at another folder holding `config/`, `data/`, `exhibit/` and `evals/`. `BACKBOOK_DATA` overrides the data folder alone.
+`EXPANSION_HOME=/path/to/folder` points every command at another folder holding `config/`, `data/`, `exhibit/` and `evals/`. `EXPANSION_DATA` overrides the data folder alone.
 
 ## Settings to review before use
 
@@ -54,9 +54,9 @@ uv run pytest
 
 ## Safety
 
-- Fetching follows `robots.txt`, waits between requests and refuses private addresses (`backbook/urlguard.py`).
+- Fetching follows `robots.txt`, waits between requests and refuses private addresses (`expansion_signals/urlguard.py`).
 - Model spend stops at `--max-usd`.
-- People data from a vendor goes to `data/people/` (or `$BACKBOOK_PEOPLE`), which git ignores; the stage refuses any folder git would track.
+- People data from a vendor goes to `data/people/` (or `$EXPANSION_PEOPLE`), which git ignores; the stage refuses any folder git would track.
 - Public pages are other organisations' content. `data/`, `evals/` and `exhibit/data.js` are git-ignored so a run's scraped text, model output and labels stay on your machine.
 
 ## Licence

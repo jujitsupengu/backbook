@@ -11,8 +11,8 @@ import anthropic
 import httpx2 as httpx  # what the Anthropic SDK 1.x builds its responses with
 import pytest
 
-from backbook.run import main
-from backbook.xref import load_coverage
+from expansion_signals.run import main
+from expansion_signals.xref import load_coverage
 
 
 def _no_signal() -> SimpleNamespace:
@@ -31,17 +31,17 @@ def _request() -> httpx.Request:
 def data(fixture_data: Path, monkeypatch) -> Path:
     folder = fixture_data
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-key")
-    monkeypatch.setattr("backbook.extract.refusal", lambda: [])  # the labels gate has its own test
-    monkeypatch.setattr("backbook.extract.tree_is_dirty", lambda: False)
-    monkeypatch.setattr("backbook.extract.code_commit", lambda: "0" * 40)
+    monkeypatch.setattr("expansion_signals.extract.refusal", lambda: [])  # the labels gate has its own test
+    monkeypatch.setattr("expansion_signals.extract.tree_is_dirty", lambda: False)
+    monkeypatch.setattr("expansion_signals.extract.code_commit", lambda: "0" * 40)
     return folder
 
 
 def test_a_new_prompts_set_overwrites_nothing_and_resumes_where_it_stopped(data: Path, monkeypatch):
-    from backbook import extract
+    from expansion_signals import extract
 
     before = {path: path.read_bytes() for path in (data / "runs").rglob("run-*.json")}
-    monkeypatch.setattr("backbook.extract.USER", extract.USER + "\n")  # a prompt fix, so a new set
+    monkeypatch.setattr("expansion_signals.extract.USER", extract.USER + "\n")  # a prompt fix, so a new set
     pooled = {item["account_id"] for item in json.loads((data / "items.json").read_text())}
     per_run = sum(1 for account in extract.kept_accounts() if account.account_id in pooled)
     calls = []
@@ -84,8 +84,8 @@ def test_a_redraft_keeps_the_draft_of_every_lead_with_a_verdict(data: Path, monk
         calls.append(request["messages"][0]["content"])
         raise anthropic.APIConnectionError(request=_request())
 
-    monkeypatch.setattr("backbook.draft.verdict_actions", lambda: actions)
-    monkeypatch.setattr("backbook.draft.load_coverage", lambda path: load_coverage(path, today=date(2026, 11, 5)))
+    monkeypatch.setattr("expansion_signals.draft.verdict_actions", lambda: actions)
+    monkeypatch.setattr("expansion_signals.draft.load_coverage", lambda path: load_coverage(path, today=date(2026, 11, 5)))
     monkeypatch.setattr("anthropic.Anthropic", lambda **_: SimpleNamespace(messages=SimpleNamespace(create=cannot_answer)))
 
     main(["draft", "--max-usd", "1"])

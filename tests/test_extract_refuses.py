@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 
-from backbook.run import main
+from expansion_signals.run import main
 
 REFUSED = 3  # written here, not imported: never the 2 of an unknown subcommand, and importing extract
 # before the fake is in place would let `from anthropic import Anthropic` keep the real client
@@ -36,7 +36,7 @@ def test_extract_refuses_until_labels_complete(tmp_path, monkeypatch, capsys):
     (tmp_path / "items.json").write_text(json.dumps([_item("shop-01"), _item("shop-02"), _item("shop-03")]))
     (tmp_path / "labels.json").write_text(json.dumps([_label("shop-01"), _label("shop-03")]))
     (tmp_path / "accounts.json").write_text("[]")  # so with the gate gone this fails on its assertion, not on a missing file
-    monkeypatch.setenv("BACKBOOK_DATA", str(tmp_path))
+    monkeypatch.setenv("EXPANSION_DATA", str(tmp_path))
     clients = []
     monkeypatch.setattr("anthropic.Anthropic", lambda *args, **kwargs: clients.append(args))
 

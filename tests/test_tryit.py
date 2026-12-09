@@ -13,9 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from backbook import fetch, serve_try, tryit, urlguard, xref
-from backbook.draft import SIGN_OFF, written_date
-from backbook.paths import ROOT
+from expansion_signals import fetch, serve_try, tryit, urlguard, xref
+from expansion_signals.draft import SIGN_OFF, written_date
+from expansion_signals.paths import ROOT
 
 PRESS = "https://www.example-merchant.com/newsroom/"
 ARTICLE = "https://www.example-merchant.com/newsroom/a-new-programme-against-fraud"

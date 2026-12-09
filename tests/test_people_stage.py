@@ -11,8 +11,8 @@ import json
 import subprocess
 from pathlib import Path
 
-from backbook.people_records import make_person_id
-from backbook.run import main
+from expansion_signals.people_records import make_person_id
+from expansion_signals.run import main
 
 FIXTURE = Path(__file__).parent / "fixtures" / "people-candidates.json"
 LEAD = "lead:northwind_retail:northwind_retail-04:business_model_change"
@@ -39,14 +39,14 @@ def _repo_files() -> list[Path]:
 
 def test_no_person_reaches_a_published_file(tmp_path, monkeypatch, fixture_data):
     folder = tmp_path / "people"
-    monkeypatch.setenv("BACKBOOK_PEOPLE", str(folder))
+    monkeypatch.setenv("EXPANSION_PEOPLE", str(folder))
     status = _run()
     persons = json.loads((folder / "persons.json").read_text())
     stored = {value for person in persons for value in (person["first_name"], person["vendor_id"], person["person_id"])}
     leaks = [str(path) for path in _repo_files() for value in stored if value.encode() in path.read_bytes()]
 
     inside_the_repo = Path(__file__).parent.parent / "config" / "people"  # in the work tree and not ignored
-    monkeypatch.setenv("BACKBOOK_PEOPLE", str(inside_the_repo))
+    monkeypatch.setenv("EXPANSION_PEOPLE", str(inside_the_repo))
     refused = _run()
 
     assert (status, len(stored) > 0, leaks, refused, inside_the_repo.exists()) == (0, True, [], REFUSED, False)
@@ -54,7 +54,7 @@ def test_no_person_reaches_a_published_file(tmp_path, monkeypatch, fixture_data)
 
 def test_a_rejected_person_is_not_picked_again(tmp_path, monkeypatch, fixture_data):
     folder = tmp_path / "people"
-    monkeypatch.setenv("BACKBOOK_PEOPLE", str(folder))
+    monkeypatch.setenv("EXPANSION_PEOPLE", str(folder))
     _run()
     first = _champion(folder)
 

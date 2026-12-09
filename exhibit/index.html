@@ -226,7 +226,7 @@ async function labelMode() {
   } catch (error) {
     stop(el("h1", { textContent: "Label mode needs the local server" }),
          el("p", { textContent: "Run this in checkout/prototype, then open the address it prints:" }),
-         el("p", {}, el("code", { textContent: "uv run backbook serve" })));
+         el("p", {}, el("code", { textContent: "uv run expansion-signals serve" })));
     return;
   }
   if (!response.ok) {
@@ -408,12 +408,12 @@ async function labelMode() {
   draw();
 }
 
-/* Review mode: the account manager's list. It runs from disk: its data is the file `backbook exhibit` writes, loaded with a script tag
+/* Review mode: the account manager's list. It runs from disk: its data is the file `expansion-signals exhibit` writes, loaded with a script tag
    only here, so label mode can never see a lead. The account manager's actions are the evaluation: using a lead accepts it, changing the
    email records the edit and a reason for passing is the reject. Decisions keep a row in this browser; the one writer of verdicts.json
    is the download. No model runs and no network call is made. */
-const REVIEW_STORE = "backbook-verdicts";
-const FILED_STORE = "backbook-verdicts-filed";   // the filed verdicts that browser copy started from
+const REVIEW_STORE = "expansion_signals-verdicts";
+const FILED_STORE = "expansion_signals-verdicts-filed";   // the filed verdicts that browser copy started from
 const DAY_MS = 86400000;
 const NOT_THEIRS = "An exhibit built from public pages. It is not affiliated with or endorsed by any company it names, and nothing here is sent to anyone.";
 const NEVER_ALONE = "Never alone: money movement, merchant-facing messages, pricing or contract terms, secrets, card or personal data, deletes.";
@@ -444,8 +444,8 @@ const BAR_WORDS = {
 const STEP_WORDS = { "cross reference pass": "passed the cross-reference" };
 
 const loadExhibitData = () => new Promise((resolve) => {
-  if (location.hash === "#try") { resolve(JSON.parse(sessionStorage.getItem("backbook-try") ?? "null")); return; }   // a run from the try page, held in this tab only
-  document.head.append(el("script", { src: "data.js", onload: () => resolve(window.BACKBOOK), onerror: () => resolve(null) }));
+  if (location.hash === "#try") { resolve(JSON.parse(sessionStorage.getItem("expansion-signals-try") ?? "null")); return; }   // a run from the try page, held in this tab only
+  document.head.append(el("script", { src: "data.js", onload: () => resolve(window.EXPANSION), onerror: () => resolve(null) }));
 });
 
 const link = (url, text) => /^https?:\/\//.test(url)
@@ -484,7 +484,7 @@ async function reviewMode(blank) {
   if (!data) {
     stop(el("h1", { textContent: "This page has no data yet" }),
          el("p", { textContent: "Open it from disk beside its data.js. To write that file, run this in checkout/prototype:" }),
-         el("p", {}, el("code", { textContent: "uv run backbook exhibit" })));
+         el("p", {}, el("code", { textContent: "uv run expansion-signals exhibit" })));
     return;
   }
   const sets = data.closed_sets;
