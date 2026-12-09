@@ -2,7 +2,7 @@
 
 {read_by}
 
-Written by `backbook eval`. A re-run that changes anything here resets the `read_by` line.
+Written by `expansion-signals eval`. A re-run that changes anything here resets the `read_by` line.
 
 ## 1 What it tests
 

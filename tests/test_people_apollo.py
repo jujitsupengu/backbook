@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backbook.people_directory import DirectoryUnavailable, parse_apollo
+from expansion_signals.people_directory import DirectoryUnavailable, parse_apollo
 
 
 @pytest.mark.parametrize("answer", [b"<html>gateway timeout</html>", b'{"error": "rate limited"}', b'{"people": null}'])

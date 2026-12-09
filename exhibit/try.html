@@ -205,7 +205,7 @@ function savePage(record) {   // the counts, quotes and subject lines come strai
     el("p", { className: "fine note", textContent: `${report.written_by ? `The two passages were written by ${report.written_by} from this run's record; check them against the figures and quotes here, which are the record's own.` : "The figures and quotes here are the record's own."} One pass, with no accuracy score. It assumes the merchant is already your customer. Not affiliated with or endorsed by any company it names.` }),
   );
   const title = document.title;
-  document.title = `backbook-run-${record.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${record.started_at.slice(0, 10)}`;   // the name a browser offers for the PDF
+  document.title = `expansion_signals-run-${record.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${record.started_at.slice(0, 10)}`;   // the name a browser offers for the PDF
   addEventListener("afterprint", () => { document.title = title; }, { once: true });
   window.print();
 }
@@ -213,7 +213,7 @@ function savePage(record) {   // the counts, quotes and subject lines come strai
 function showRecord(record, review) {
   const actions = el("div", { className: "actions" });
   if (record.leads.length && review) {
-    sessionStorage.setItem("backbook-try", JSON.stringify(review));
+    sessionStorage.setItem("expansion-signals-try", JSON.stringify(review));
     actions.append(el("a", { className: "btn go", href: "index.html#try", textContent: record.leads.length === 1 ? "Review the lead" : `Review ${record.leads.length} leads` }));
   }
   actions.append(el("button", { className: "btn", type: "button", textContent: "Save this run as a one-page PDF", onclick: () => savePage(record) }));

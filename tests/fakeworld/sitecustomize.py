@@ -13,10 +13,10 @@ import re
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
-if os.environ.get("BACKBOOK_FAKE_WORLD") == "1":
+if os.environ.get("EXPANSION_FAKE_WORLD") == "1":
     import anthropic
 
-    from backbook import extract, fetch
+    from expansion_signals import extract, fetch
 
     DAY = (datetime.now(UTC) - timedelta(days=12)).date().isoformat()
     CUSTOMERS = {  # name, domain, evidence sentence, what it announced

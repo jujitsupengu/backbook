@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx2 as httpx  # what the Anthropic SDK 1.x builds its responses with
 
-from backbook.run import main
+from expansion_signals.run import main
 
 KEPT = ("signals.json", "crossrefs.json", "leads.json")
 
@@ -42,9 +42,9 @@ def test_used_up_limit_changes_no_data_file(fixture_data: Path, monkeypatch, cap
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-key")
     monkeypatch.setattr("anthropic.Anthropic", lambda **_: SimpleNamespace(messages=SimpleNamespace(create=one_answer_then_the_limit)))
-    monkeypatch.setattr("backbook.extract.refusal", lambda: [])  # the labels gate has its own test; a growing pool must not fail this one
-    monkeypatch.setattr("backbook.extract.tree_is_dirty", lambda: False)
-    monkeypatch.setattr("backbook.extract.code_commit", lambda: "0" * 40)
+    monkeypatch.setattr("expansion_signals.extract.refusal", lambda: [])  # the labels gate has its own test; a growing pool must not fail this one
+    monkeypatch.setattr("expansion_signals.extract.tree_is_dirty", lambda: False)
+    monkeypatch.setattr("expansion_signals.extract.code_commit", lambda: "0" * 40)
 
     extract_status = main(["extract", "--max-usd", "5"])
     extract_calls = len(calls)

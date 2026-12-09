@@ -1,6 +1,6 @@
 # The signal list
 
-Drafted by Claude from the example's research and signed off by the labeller before any merchant page was fetched. The model that drafted it had seen no merchant page. Each row of the table below becomes one allowed signal type in `backbook/schemas.py`.
+Drafted by Claude from the example's research and signed off by the labeller before any merchant page was fetched. The model that drafted it had seen no merchant page. Each row of the table below becomes one allowed signal type in `expansion_signals/schemas.py`.
 
 A signal is a public, dated announcement by a merchant already signed that opens a sales conversation.
 
